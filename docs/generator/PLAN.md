@@ -9,7 +9,7 @@ Target: about 47 focused hours, done by **12 Nov 2026**. Based on `docs/generato
 |---|---|---|---|---|
 | S Setup | **done 2 Nov** | `main` | `53bdae1`, `0924ad6` | CI green: typecheck + 533/533 tests on Node 22 |
 | 0a Contract | **done 3 Nov** | `phase-0a-contract` | `7084d29` | 596/596 tests (was 533); typecheck clean; browser proof done. See "0a findings" |
-| 0b Headless runner | not started | `phase-0b-runner` | — | |
+| 0b Headless runner | **done 3 Nov** (local) | `phase-0b-runner` | `195d0d9` | 606/606 tests (was 596); typecheck clean; GitHub Actions: not yet confirmed (branch not pushed). See "0b findings" |
 | 0c Catalogs | not started | `phase-0c-catalogs` | — | |
 | 0d Real numbers | not started | — | — | your measurements |
 | 1 Extract | not started | `phase-1-extract` | — | |
@@ -130,6 +130,30 @@ Hours are my estimates for focused work with Claude Code, not guarantees.
   *meaningful* pass). The generic runner may "pass" Fire too early or fail from fire growth. If
   so, add a module-supplied `waitUntil` hint for the runner, never engine changes. Record what you
   find. It is a genuine finding about the Fire config.
+
+**0b findings (3 Nov).**
+- Actual signature: `perfectRun(config, { policy?, dtMs = 250, sweepsPerSecond = 1,
+  capMs = 600000 })` returns `{ state, score, dispatched, elapsedMs, stuck? }`. `score` is
+  `scoreAttempt(config, state, null)`, so it covers the procedure only (quiz counted as not taken).
+- **Fire passes generically. No `waitUntil` hint was needed, and no engine or Fire code changed.**
+  The reason is that the runner honours `enabledWhen`, as the hotspot layer does
+  (`Hotspot.tsx`). The machine itself (`applyAction`) never checks it. When the next point is
+  not usable, the runner (1) tries each station's `arrivalPointId` and keeps one that makes the
+  point usable without moving the procedure or adding a violation, else (2) ticks one frame
+  with no input. In Fire, (1) is the walk to the rack before `pickCo2`. (2) is the wait
+  for `fireOut` before `confirmOut`.
+- **The risk was real, and it lives in the gate, not the steps.** Fire's `a-confirm` action has
+  no condition on the fire being out. Only `confirmOut.enabledWhen` has one. With `enabledWhen`
+  stripped and a fast sweep (20 arcs/s), the run "passes" with 0 violations and the fire still
+  burning (tested). The cylinder pickups also work from the bench. So a Phase 3 validator must
+  run this runner (which honours the gates), not a plain click replay.
+- At the defaults, Fire finishes in 7.5 s of simulated time. The fire goes out during the 3 s
+  sweep, so the wait is only exercised by the fast-sweep test.
+- The runner derives exactly LOTO's hand-written 20-click correct run. LOTO-from-spec ends in a
+  state deep-equal to hand-written LOTO.
+- Limits: it clicks the primary `pointId` only, never `altPointIds` (Fire's water/foam are alts).
+  A walk dispatches only the target station's arrival, as `navStore` does. Visibility is
+  ignored, because arrival points are `visibleWhen: never` yet are expected actions.
 
 ### 0c — Catalogs (≈3 h)
 - `src/spec/catalog/assets.json`: one entry per renderer key (`id`, `name`, `tags`,

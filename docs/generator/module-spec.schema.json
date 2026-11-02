@@ -1,0 +1,1173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "titleKey": {
+      "type": "string",
+      "minLength": 1
+    },
+    "subtitleKey": {
+      "type": "string",
+      "minLength": 1
+    },
+    "instituteLineKey": {
+      "type": "string",
+      "minLength": 1
+    },
+    "features": {
+      "type": "object",
+      "properties": {
+        "briefing": {
+          "type": "boolean"
+        },
+        "modes": {
+          "type": "boolean"
+        },
+        "procedure": {
+          "type": "boolean"
+        },
+        "consequences": {
+          "type": "boolean"
+        },
+        "narration": {
+          "type": "boolean"
+        },
+        "quiz": {
+          "type": "boolean"
+        },
+        "scoring": {
+          "type": "boolean"
+        },
+        "walk": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "scene": {
+      "type": "object",
+      "properties": {
+        "camera": {
+          "type": "object",
+          "properties": {
+            "position": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "target": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "fov": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "position",
+            "target",
+            "fov"
+          ],
+          "additionalProperties": false
+        },
+        "objects": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "renderer": {
+                "type": "string",
+                "minLength": 1
+              },
+              "position": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "items": false,
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "rotationY": {
+                "type": "number"
+              },
+              "scale": {
+                "type": "number"
+              },
+              "labelKey": {
+                "type": "string",
+                "minLength": 1
+              },
+              "contactShadow": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean",
+                    "const": false
+                  }
+                ]
+              },
+              "cullRadius": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "id",
+              "renderer",
+              "position"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "camera",
+        "objects"
+      ],
+      "additionalProperties": false
+    },
+    "points": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "objectId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "offset": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "items": false,
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "labelKey": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "button",
+              "lever",
+              "terminal",
+              "target",
+              "pickup"
+            ]
+          },
+          "carries": {
+            "type": "string"
+          },
+          "radius": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "effect": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": [
+                "boolean",
+                "number",
+                "string"
+              ]
+            }
+          },
+          "visibleWhen": {
+            "$ref": "#/$defs/Cond"
+          },
+          "enabledWhen": {
+            "$ref": "#/$defs/Cond"
+          }
+        },
+        "required": [
+          "id",
+          "objectId",
+          "offset",
+          "labelKey",
+          "kind"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "procedure": {
+      "type": "object",
+      "properties": {
+        "initialWorld": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": [
+              "boolean",
+              "number",
+              "string"
+            ]
+          }
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "titleKey": {
+                "type": "string",
+                "minLength": 1
+              },
+              "instructionKey": {
+                "type": "string",
+                "minLength": 1
+              },
+              "hintKey": {
+                "type": "string",
+                "minLength": 1
+              },
+              "focusPointIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "points": {
+                "type": "number",
+                "minimum": 0
+              },
+              "onEnterRuleIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "inspect": {
+                "type": "object",
+                "properties": {
+                  "objectId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "radius": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "required": [
+                  "objectId"
+                ],
+                "additionalProperties": false
+              },
+              "mandatory": {
+                "type": "boolean"
+              },
+              "steadyCamera": {
+                "type": "boolean"
+              },
+              "actions": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "pointId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "altPointIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "labelKey": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "effect": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {
+                        "type": [
+                          "boolean",
+                          "number",
+                          "string"
+                        ]
+                      }
+                    },
+                    "skipWhen": {
+                      "$ref": "#/$defs/Cond"
+                    },
+                    "continuous": {
+                      "type": "object",
+                      "properties": {
+                        "mode": {
+                          "type": "string",
+                          "enum": [
+                            "hold",
+                            "sweep"
+                          ]
+                        },
+                        "durationMs": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "sweeps": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "decayPerSecond": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "progressKey": {
+                          "type": "string"
+                        },
+                        "targetPointId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "targetRadius": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        }
+                      },
+                      "required": [
+                        "mode"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "pointId",
+                    "labelKey"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "id",
+              "titleKey",
+              "instructionKey",
+              "hintKey",
+              "points",
+              "actions"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "severity": {
+                "type": "string",
+                "enum": [
+                  "fail",
+                  "deduct",
+                  "warn"
+                ]
+              },
+              "penalty": {
+                "type": "number",
+                "minimum": 0
+              },
+              "consequence": {
+                "type": "string",
+                "enum": [
+                  "arcFlash",
+                  "alarm",
+                  "warning"
+                ]
+              },
+              "titleKey": {
+                "type": "string",
+                "minLength": 1
+              },
+              "explanationKey": {
+                "type": "string",
+                "minLength": 1
+              },
+              "trigger": {
+                "type": "string",
+                "enum": [
+                  "action",
+                  "stepEnter"
+                ]
+              },
+              "when": {
+                "$ref": "#/$defs/Cond"
+              },
+              "effect": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": [
+                    "boolean",
+                    "number",
+                    "string"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "id",
+              "severity",
+              "titleKey",
+              "explanationKey",
+              "trigger",
+              "when"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "initialWorld",
+        "steps",
+        "rules"
+      ],
+      "additionalProperties": false
+    },
+    "quiz": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "promptKey": {
+            "type": "string",
+            "minLength": 1
+          },
+          "options": {
+            "minItems": 2,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "labelKey": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "correct": {
+                  "type": "boolean"
+                },
+                "feedbackKey": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "id",
+                "labelKey",
+                "correct",
+                "feedbackKey"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "promptKey",
+          "options"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "scoring": {
+      "type": "object",
+      "properties": {
+        "total": {
+          "type": "number",
+          "minimum": 0
+        },
+        "procedureWeight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "quizWeight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "hintPenalty": {
+          "type": "number",
+          "minimum": 0
+        },
+        "penaltyBySeverity": {
+          "type": "object",
+          "properties": {
+            "fail": {
+              "type": "number"
+            },
+            "deduct": {
+              "type": "number"
+            },
+            "warn": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "fail",
+            "deduct",
+            "warn"
+          ],
+          "additionalProperties": false
+        },
+        "failEndsAttempt": {
+          "type": "boolean"
+        },
+        "failedAttemptScore": {
+          "type": "string",
+          "enum": [
+            "computed",
+            "zero"
+          ]
+        },
+        "passMark": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "total",
+        "procedureWeight",
+        "quizWeight",
+        "hintPenalty",
+        "penaltyBySeverity",
+        "failEndsAttempt",
+        "failedAttemptScore",
+        "passMark"
+      ],
+      "additionalProperties": false
+    },
+    "inventory": {
+      "type": "object",
+      "properties": {
+        "equippedKey": {
+          "type": "string"
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "labelKey": {
+                "type": "string",
+                "minLength": 1
+              },
+              "useMode": {
+                "type": "string",
+                "enum": [
+                  "instant",
+                  "aim",
+                  "sweep",
+                  "probe"
+                ]
+              },
+              "attachTo": {
+                "type": "string",
+                "minLength": 1
+              },
+              "params": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": [
+                    "boolean",
+                    "number",
+                    "string"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "id",
+              "labelKey",
+              "useMode"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "equippedKey",
+        "tools"
+      ],
+      "additionalProperties": false
+    },
+    "stations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "position": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "items": false,
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "level": {
+            "type": "string"
+          },
+          "floorEntry": {
+            "type": "boolean"
+          },
+          "bounds": {
+            "type": "object",
+            "properties": {
+              "min": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "items": false,
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "max": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "items": false,
+                "minItems": 3,
+                "maxItems": 3
+              }
+            },
+            "required": [
+              "min",
+              "max"
+            ],
+            "additionalProperties": false
+          },
+          "eyeHeight": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "defaultLookAt": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "items": false,
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "yawLimits": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "pitchLimits": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "dollyRange": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "labelKey": {
+            "type": "string",
+            "minLength": 1
+          },
+          "floorPoint": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "items": false,
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "travelMs": {
+            "type": "number",
+            "minimum": 0
+          },
+          "arrivalPointId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "visibleSet": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "probe": {
+            "type": "object",
+            "properties": {
+              "resolution": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "minTier": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "studio"
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "position",
+          "defaultLookAt",
+          "labelKey"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "navGraph": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "sceneBounds": {
+      "type": "object",
+      "properties": {
+        "min": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "items": false,
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "max": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "items": false,
+          "minItems": 3,
+          "maxItems": 3
+        }
+      },
+      "required": [
+        "min",
+        "max"
+      ],
+      "additionalProperties": false
+    },
+    "colliders": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "min": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "items": false,
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "max": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "items": false,
+            "minItems": 3,
+            "maxItems": 3
+          }
+        },
+        "required": [
+          "min",
+          "max"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "id",
+    "titleKey",
+    "subtitleKey",
+    "instituteLineKey",
+    "scene",
+    "points",
+    "procedure",
+    "quiz",
+    "scoring"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "Cond": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "flag": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "flag"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "not": {
+              "$ref": "#/$defs/Cond"
+            }
+          },
+          "required": [
+            "not"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "all": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Cond"
+              }
+            }
+          },
+          "required": [
+            "all"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "any": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Cond"
+              }
+            }
+          },
+          "required": [
+            "any"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "eq": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": [
+                    "boolean",
+                    "number",
+                    "string"
+                  ]
+                }
+              ],
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "eq"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cmp": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "<",
+                    "<=",
+                    ">",
+                    ">="
+                  ]
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3
+            }
+          },
+          "required": [
+            "cmp"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "pointIn": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "pointIn"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "matchesOtherStep": {
+              "type": "boolean",
+              "const": true
+            }
+          },
+          "required": [
+            "matchesOtherStep"
+          ],
+          "additionalProperties": false
+        }
+      ],
+      "description": "A condition over the world; see src/spec/schema.ts."
+    }
+  }
+}

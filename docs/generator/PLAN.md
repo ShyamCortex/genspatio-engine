@@ -8,7 +8,7 @@ Target: about 47 focused hours, done by **12 Nov 2026**. Based on `docs/generato
 | Phase | Status | Branch | Commit | Notes |
 |---|---|---|---|---|
 | S Setup | **done 2 Nov** | `main` | `53bdae1`, `0924ad6` | CI green: typecheck + 533/533 tests on Node 22 |
-| 0a Contract | not started | `phase-0a-contract` | — | |
+| 0a Contract | **done 3 Nov** | `phase-0a-contract` | `7084d29` | 596/596 tests (was 533); typecheck clean; browser proof done. See "0a findings" |
 | 0b Headless runner | not started | `phase-0b-runner` | — | |
 | 0c Catalogs | not started | `phase-0c-catalogs` | — | |
 | 0d Real numbers | not started | — | — | your measurements |
@@ -102,6 +102,22 @@ Hours are my estimates for focused work with Claude Code, not guarantees.
   wrong scene.
 - **Risks:** Zod v4 API differences from v3 (check docs, don't guess). Equivalence on `events`
   needs functions to produce identical patches; key order in patches doesn't matter.
+
+**0a findings (3 Nov).**
+- zod 4.6.7 installed. v4 API taken from zod.dev (getters for recursion, `z.strictObject`/
+  `z.looseObject`, `z.function` is not a schema so closures are checked with `z.custom`).
+- Actual signature: `hydrateSpec(spec, renderers, { locales, presentation? })`. Locales and
+  *presentation* (HDRI, environment, ambient, audio, tour) are not in the spec. They are passed
+  in, borrowed from the room the spec reuses. Phase 2's `index.ts` must pass LOTO's.
+- Two failure paths. (1) Dangling ids (point, object, rule, renderer, locale key) are caught by
+  `validateModuleConfig` at load. Only that module shows the error screen. (2) A spec that
+  fails Zod, or whose `Cond`/`Effect` touches a world key not in `initialWorld`, throws
+  `SpecError` during import. **In dev that error screen replaces every module**, because all
+  modules are imported together. Phase 3 must never write such a spec.
+- Equivalence covers all 16 LOTO scenarios plus every single wrong click at every point of the
+  correct run (21 × 16 runs), in enforce and learn. A deliberately wrong condition is caught.
+- Build sizes on this machine after 0a (zod now in every bundle): loto 5.15 MB, fire-response
+  5.30 MB, villa 5.89 MB. No before/after delta was measured.
 
 ### 0b — Headless runner (≈3 h)
 - `src/spec/perfectRun.ts`: generic "perfect trainee". Walks `currentStep`/expected action, clicks

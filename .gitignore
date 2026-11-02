@@ -1,0 +1,28 @@
+# Dependencies
+node_modules
+
+# Build output
+dist
+dist-ssr
+build
+coverage
+.vite
+*.tsbuildinfo
+
+# Secrets — API keys live in .env and never leave this machine
+.env
+.env.*
+!.env.example
+*.local
+
+# Generator run artifacts (may contain SOP text and model output)
+generator/runs/
+
+# Logs and OS noise
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Per-user Claude Code settings (shared launch.json stays tracked)
+.claude/settings.local.json

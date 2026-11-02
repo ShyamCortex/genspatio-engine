@@ -1,0 +1,311 @@
+# GenSpatio Generator — Plan
+
+Target: about 47 focused hours, done by **12 Nov 2026**. Based on `docs/generator/AUDIT.md`
+(read it first). Rules live in `/CLAUDE.md`.
+
+## Status
+
+| Phase | Status | Branch | Commit | Notes |
+|---|---|---|---|---|
+| S Setup | not started | `main` | — | first commit, `.env` ignore, CI |
+| 0a Contract | not started | `phase-0a-contract` | — | |
+| 0b Headless runner | not started | `phase-0b-runner` | — | |
+| 0c Catalogs | not started | `phase-0c-catalogs` | — | |
+| 0d Real numbers | not started | — | — | your measurements |
+| 1 Extract | not started | `phase-1-extract` | — | |
+| 2 Compile | not started | `phase-2-compile` | — | first demo |
+| 3 Validate + retry | not started | `phase-3-validate` | — | never cut |
+| 4 Evals | not started | `phase-4-evals` | — | never cut |
+| 5 Review + polish | not started | `phase-5-polish` | — | |
+
+---
+
+## What the audit changed
+
+1. **The engine is Vite, not Next.js**, and lives in `ITI/`. All Generator work happens here.
+   `genspatio/` (the marketing site) is not touched.
+2. **Module configs are code, not JSON** (closures for every condition/effect, React components
+   for renderers). So `module.json` needs a **declarative spec plus a hydrator**. See D1.
+3. **The FSM is already headless** and tested in Node. Phase 0b shrinks to "a *generic*
+   perfect-trainee runner + CI", not "make the FSM headless".
+4. **Repo has zero commits.** A setup step comes first.
+5. **Renderers are bound to LOTO world keys.** The asset catalog must record those bindings, and
+   the thin slice reuses LOTO's room, renderers, stations and colliders unchanged.
+
+## Key decisions
+
+**D1 — `ModuleSpec` (JSON) + `hydrateSpec()`, not "JSON = ModuleConfig".**
+A `ModuleSpec` is plain JSON: ids, scene objects (renderer keys only), points, steps, rules,
+quiz, scoring, plus a **tiny condition/effect language** in place of closures:
+- `Cond` = `{flag:k}` · `{not:C}` · `{all:[C]}` · `{any:[C]}` · `{eq:[k, v]}` ·
+  `{cmp:[k, '<'|'<='|'>'|'>=', n]}` · `{pointIn:[ids]}` · `{matchesOtherStep:true}`
+- `Effect` = a literal world patch `{key: value}` (all LOTO effects are already literal patches)
+- Renderers by name, from a **renderer library** (`lotoRenderers`) the spec cannot extend.
+
+`hydrateSpec(spec, library)` parses with Zod (clear error on failure), compiles `Cond`/`Effect`
+into the closures the engine already expects, and returns a normal `ModuleConfig`. **The engine
+core is not changed.** A generated module is a folder `src/modules/gen-<id>/` whose `index.ts` is
+`export default hydrateSpec(spec, lotoRenderers)`. The existing build discovers it automatically.
+*Trade-off:* the DSL can express LOTO fully but not Fire's hazard `rate` functions without
+adding arithmetic. We cover LOTO-class procedures now and leave hazard specs for later. Fire stays
+hand-written TS and is validated structurally.
+
+**D2 — One Zod source, two entry points.** `src/spec/schema.ts` defines the sub-schemas once.
+`ModuleSpecSchema` (JSON, canonical, `schemaVersion: 1`) is used by Generator, Validator and
+hydrator. `validateModuleConfig(config)` checks the data fields + referential integrity of any
+`ModuleConfig` (including hand-written LOTO/Fire) at load. JSON Schema comes from
+`z.toJSONSchema(ModuleSpecSchema)`.
+
+**D3 — Generator runs under `vite-node`/Vitest**, so it imports the real engine code through the
+same aliases (`@engine`, `@modules`, `@assets`) with no second build setup.
+
+**D4 — te/hi locale text is generated** by the LLM in Compile and marked `draft` for expert review,
+because the contract tests require en/te/hi parity. (The alternative, relaxing parity for
+generated modules, is weaker for the demo.)
+
+---
+
+## Phases
+
+Hours are my estimates for focused work with Claude Code, not guarantees.
+
+### S — Setup (≈1.5 h)
+- Add `.env`, `.env.*` to `.gitignore`. First commit on `main` of the current tree (excluding
+  `dist/`, `node_modules/`). Then branch per phase.
+- `.github/workflows/test.yml`: Node 22, `npm ci`, `npx vitest run`, `npm run typecheck`.
+- Decide villa: leave as is (recommended; it's tested and isolated) or move out.
+- **Files:** `.gitignore`, `.github/workflows/test.yml`, `docs/generator/PLAN.md`.
+- **Done when:** `main` has one commit. CI is green on GitHub (needs a remote; you create it).
+- **Risk:** `typecheck` may fail today (UNKNOWN). If it does, CI runs tests only and we log it.
+
+### 0a — Contract (≈6 h)
+- `npm i zod@^4` in `ITI/`.
+- `src/spec/schema.ts` (Zod v4: `ModuleSpecSchema`, `CondSchema`, `EffectSchema`,
+  `schemaVersion`), `src/spec/hydrate.ts` (spec → `ModuleConfig`), `src/spec/validate.ts`
+  (`validateModuleConfig`: Zod on data fields + every id reference resolves + `validateFeatures`).
+- `src/spec/loto.spec.json`: LOTO's procedure written as a spec. **Equivalence test:** every
+  scenario in `modules/loto/config/procedure.test.ts` replayed through the hydrated spec gives
+  identical `ProcedureState`s to the hand-written config.
+- Load-time check: `src/main.tsx` calls `validateModuleConfig` before render. On failure it shows
+  a plain error screen listing the issues (smallest possible change; no new engine systems).
+- `scripts/emit-json-schema.ts` → `docs/generator/module-spec.schema.json`.
+- **Files:** `package.json`, `src/spec/*`, `src/main.tsx`, new tests in `src/spec/*.test.ts`.
+- **Done when:** LOTO and Fire both pass `validateModuleConfig`. LOTO-as-spec is equivalent. A
+  deliberately broken spec (unknown point id) shows a clear error in the browser, not a blank or
+  wrong scene.
+- **Risks:** Zod v4 API differences from v3 (check docs, don't guess). Equivalence on `events`
+  needs functions to produce identical patches; key order in patches doesn't matter.
+
+### 0b — Headless runner (≈3 h)
+- `src/spec/perfectRun.ts`: generic "perfect trainee". Walks `currentStep`/expected action, clicks
+  `pointId`, and for `continuous` actions feeds `tick` with `engaged:true` / `sweepDelta` until
+  done. Advances ticks between clicks (fixed dt), with a cap. Returns final state + score.
+- Tests: perfect run passes with 0 violations and full procedure marks for LOTO, LOTO-spec, Fire.
+- **Files:** `src/spec/perfectRun.ts`, `src/spec/perfectRun.test.ts`, CI already runs it.
+- **Done when:** passes locally and in GitHub Actions.
+- **Risk:** Fire's perfect run depends on time (the fire must be out before *confirm* for a
+  *meaningful* pass). The generic runner may "pass" Fire too early or fail from fire growth. If
+  so, add a module-supplied `waitUntil` hint for the runner, never engine changes. Record what you
+  find. It is a genuine finding about the Fire config.
+
+### 0c — Catalogs (≈3 h)
+- `src/spec/catalog/assets.json`: one entry per renderer key (`id`, `name`, `tags`,
+  `affordances`, **`worldKeys`** read by the renderer, `module`, typical `points` it hosts with
+  kind + offset). Built by reading the renderer source, not invented.
+- `src/spec/catalog/interactions.json`: point kinds, tool `useMode`s, continuous modes + params.
+- `src/spec/catalog/consequences.json`: `consequence` × `severity`, `trigger` types, what each
+  shows on screen.
+- Test: every renderer key, point kind, consequence and trigger used by LOTO and Fire appears in a
+  catalog. Every catalog entry is used by something (no fictional entries).
+- **Done when:** that test passes.
+
+### 0d — Real numbers (≈1 h of your time, 0.5 h mine)
+- I write `docs/generator/MEASURE.md`: `npm run build`, record the `Deliverables:` sizes, open
+  `dist/loto/index.html` on the 4 GB laptop, read fps from Chrome's FPS meter / Performance panel
+  for 60 s in each mode at the auto tier, record device, GPU, browser, tier and resolution.
+- **Done when:** you fill in the dated table in `MEASURE.md`. Until then the README's 60 fps /
+  40 MB figures stay labelled "target".
+
+### 1 — Extract (≈6 h)
+- `generator/extract/ir.ts`: `ProcedureIR` Zod schema, **flat**: `steps[]`, `hazards[]`, `ppe[]`,
+  `tools[]`, `checks[]`, each with `id`, cross-refs by id, and `source_quote` on every step.
+  No recursion, no min/max/length constraints in the LLM schema (enforced in code instead).
+- `generator/extract/extract.ts`: `client.messages.parse()` with structured output from the Zod
+  schema, model `claude-sonnet-5-5`. **Verify exact SDK names (`output_config.format`,
+  `zodOutputFormat`) against the `claude-api` skill before writing code.** They are recorded
+  here from your notes and are **unverified**.
+- `generator/extract/quotes.ts`: every `source_quote` must appear in the SOP (whitespace- and
+  quote-normalised). Missing ones are listed as errors.
+- `generator/fixtures/osha-1910-147-appA.txt` (the public-domain text) + hand-written
+  `gold/osha-appA.ir.json`. `generator/eval/compareIR.ts` (step recall/precision by matching).
+- CLI: `npx vite-node generator/cli.ts extract <sop.txt>`.
+- **Done when:** OSHA SOP → IR with every quote found and step match vs gold ≥ an agreed
+  threshold (we set it after seeing the first run, and write it down).
+- **Risks:** the SDK helper may expect Zod v3 types. Check, and fall back to
+  `z.toJSONSchema()` + manual parse if needed. Cost per call is unknown until measured.
+
+### 2 — Compile (≈8 h) → **first demo**
+- `generator/compile/compile.ts`: IR → `ModuleSpec`. Plain code does structure: one step per IR
+  step, reuse LOTO's room (objects, stations, colliders, environment) verbatim, map step verbs to
+  existing points by catalog affordances.
+- LLM only for: `search_assets` (strict tool use over `assets.json`) when code can't pick, and
+  feedback/explanation text + te/hi translations (marked draft).
+- Anything unsatisfiable → `flagForManualAuthoring` entries in a `review.json`, never invented.
+- Output: `src/modules/gen-osha-appa/{spec.json,index.ts,locales/*.json}` (ids must match
+  `^[a-z0-9-]+$`, per `contract.test.ts`).
+- **Done when:** `npm run dev`, `?module=gen-osha-appa` plays in the browser end to end, and the
+  contract tests + perfect run pass for it.
+- **Risk:** contract tests (camera sweep, readability) apply to every module. Reusing LOTO's
+  layout unchanged is what keeps them green.
+
+### 3 — Validate + retry (≈6 h) — never cut
+- `generator/validate/`: Zod parse, graph checks (every step reachable, success reachable,
+  every `action` rule's point exists, each wrong action has a consequence or is inert by design,
+  every renderer/asset in catalog, every quote found), headless perfect run (0b).
+- Errors (as structured text) go back to the LLM for up to 2 retries, then `needs_human`.
+- Planted-error tests: missing point, unreachable step, rule referencing nothing.
+- **Done when:** a planted error is caught and fixed by retry, or flagged after 2 tries.
+
+### 4 — Evals (≈7 h) — never cut
+- `generator/eval/sops/`: 2 gold (OSHA Appendix A, LOTO-as-SOP), ~10 public SOPs, 5–8 planted
+  (missing verify step, contradictory order, step needing an asset we don't have…).
+- `generator/eval/run.ts` → `generator/eval/results/YYYY-MM-DD.md`: per SOP: quotes found %,
+  step match vs gold, validation pass first try / after retry / flagged, planted issue caught,
+  tokens, latency, cost.
+- Sonnet vs Haiku on the same set (cut first if short on time).
+- **Done when:** one true sentence with numbers, e.g. "On N SOPs, X% produced a playable module
+  with no human edits; all M planted defects were flagged."
+
+### 5 — Review + polish (≈6 h)
+- Expert review page (cut second): a dev-only route listing steps with source quotes, approve/edit,
+  writes `spec.json`.
+- Langfuse tracing around extract/compile/validate (keys in `.env`).
+- README section with a pipeline diagram, `docs/generator/DEMO.md` 2-minute script.
+- **Done when:** a stranger understands it from the README.
+
+**Total ≈ 47 h** (S 1.5 · 0a 6 · 0b 3 · 0c 3 · 0d 1 · 1 6 · 2 8 · 3 6 · 4 7 · 5 6).
+
+## Risks (cross-cutting)
+- **DSL scope creep.** Keep `Cond` to what LOTO needs. Fire hazards are out of the spec for now.
+- **Locale parity** forces te/hi generation. Translation quality is unverified, so it is marked draft.
+- **Contract tests over every module** can make a generated module fail on camera/sightline
+  rules unrelated to the procedure. Mitigated by reusing LOTO's layout.
+- **SDK/Zod v4 compatibility** for structured outputs: unverified, so check early in Phase 1.
+- **Time:** cut Haiku comparison, then the review page. Never cut 3 or 4.
+
+---
+
+## Ready-to-paste prompts
+
+Each prompt assumes a fresh session in `C:\Users\user\Downloads\ITI`.
+
+### Prompt S
+```
+Read CLAUDE.md, docs/generator/AUDIT.md and docs/generator/PLAN.md. Do Phase S (Setup) only.
+Add .env and .env.* to .gitignore, make the first commit on main of the current tree (respect
+.gitignore; show me `git status` before committing), then create .github/workflows/test.yml
+(Node 22, npm ci, npx vitest run, npm run typecheck). Run `npm run typecheck` first. If it fails,
+show me the errors and run only tests in CI, and note it in PLAN.md. Don't touch src/. Update
+PLAN.md status. Finish with the teaching block from CLAUDE.md.
+```
+
+### Prompt 0a
+```
+Read CLAUDE.md, docs/generator/AUDIT.md and PLAN.md (decisions D1, D2). Do Phase 0a only, on
+branch phase-0a-contract from main. Run `npx vitest run` first and record the count. Install
+zod@^4 and check its v4 API in the docs instead of assuming v3. Build src/spec/schema.ts
+(ModuleSpecSchema with schemaVersion 1, CondSchema, EffectSchema), src/spec/hydrate.ts,
+src/spec/validate.ts (validateModuleConfig), src/spec/loto.spec.json, and an equivalence test
+replaying the LOTO scenarios through both configs. Add the load-time check in src/main.tsx with
+a plain error screen. Emit JSON Schema with z.toJSONSchema to docs/generator/module-spec.schema.json.
+Prove in the browser (preview) that a broken spec shows a clear error. Do not modify
+src/engine/machine/* or any LOTO/Fire config. All tests must still pass. Commit, update PLAN.md,
+then the teaching block.
+```
+
+### Prompt 0b
+```
+Read CLAUDE.md, AUDIT.md, PLAN.md. Do Phase 0b only, on branch phase-0b-runner from the 0a
+branch (or main if merged). Write src/spec/perfectRun.ts: a generic perfect trainee that drives
+startProcedure/applyAction/tick from the config alone (click each expected pointId; for continuous
+actions feed engaged/sweepDelta through tick; fixed dt between clicks; a cap). Test it on LOTO,
+LOTO-spec and Fire: status passed, 0 violations, full procedure marks. If Fire can't pass
+generically, tell me exactly why before adding anything, and never change engine or Fire code to
+make it pass. Confirm CI runs it. Commit, update PLAN.md, teaching block.
+```
+
+### Prompt 0c
+```
+Read CLAUDE.md, AUDIT.md, PLAN.md. Do Phase 0c only, on branch phase-0c-catalogs. Build
+src/spec/catalog/assets.json by READING each renderer in src/modules/loto/renderers and
+src/modules/fire-response/renderers: id (renderer key), name, tags, affordances, worldKeys the
+renderer reads, module, and the points it hosts (kind, offset). Also interactions.json and
+consequences.json from src/engine/types/module.ts. Don't invent entries. Add a test that every id
+used by LOTO and Fire is in a catalog and every catalog entry is used. Commit, update PLAN.md,
+teaching block.
+```
+
+### Prompt 0d
+```
+Read CLAUDE.md and PLAN.md. Do Phase 0d: write docs/generator/MEASURE.md with step-by-step
+instructions for me to measure build size (npm run build output) and fps on a 4 GB laptop
+(Chrome FPS meter and Performance panel, 60 s per mode, auto tier, 1366x768), plus an empty dated
+results table with device/GPU/browser/tier columns. Run the build here and record THIS machine's
+sizes, labelled as this machine. Don't claim any fps number. Update PLAN.md.
+```
+
+### Prompt 1
+```
+Read CLAUDE.md, AUDIT.md, PLAN.md. Do Phase 1 (Extract) only, on branch phase-1-extract. First
+load the claude-api skill and verify the current @anthropic-ai/sdk structured-output API
+(messages.parse, output_config.format, the Zod helper) and whether it accepts Zod v4. Report what
+you found before coding. Build generator/extract/{ir.ts,extract.ts,quotes.ts}, a flat ProcedureIR
+(no recursion, no min/max in the LLM schema; enforce in code), model claude-sonnet-5-5, API key
+from .env (never print it). Add the OSHA 1910.147 Appendix A text as a fixture, help me write the
+gold IR (draft it, I correct it), and a compareIR scorer. CLI via vite-node. Unit tests mock the
+API. One live run on OSHA, saved under generator/runs/. Commit, update PLAN.md, teaching block.
+```
+
+### Prompt 2
+```
+Read CLAUDE.md, AUDIT.md, PLAN.md (D1, D4). Do Phase 2 (Compile) only, on branch phase-2-compile.
+generator/compile/compile.ts: IR -> ModuleSpec in plain code, reusing LOTO's room, stations,
+colliders, environment and renderers unchanged. LLM only for search_assets (strict tool use over
+src/spec/catalog/assets.json) and for feedback text + te/hi translations marked draft. Unmatched
+needs go to review.json via flagForManualAuthoring, never invented. Output
+src/modules/gen-osha-appa/. Prove it: contract tests + perfect run pass, and it plays end to end
+in the browser at ?module=gen-osha-appa (screenshot). LOTO/Fire tests still pass. Commit, update
+PLAN.md, teaching block.
+```
+
+### Prompt 3
+```
+Read CLAUDE.md, AUDIT.md, PLAN.md. Do Phase 3 (Validate + retry) only, on branch phase-3-validate.
+generator/validate/: Zod parse, graph checks (all steps reachable, success reachable, every
+action rule's points exist, wrong actions have consequences or are deliberately inert, every
+asset in catalog, every quote found), headless perfect run. Errors go back to the LLM as
+structured text, at most 2 retries, then status needs_human. Tests with planted errors (missing
+point, unreachable step, dangling rule) using a mocked LLM, plus one live demo of a retry fixing
+something. Commit, update PLAN.md, teaching block.
+```
+
+### Prompt 4
+```
+Read CLAUDE.md, AUDIT.md, PLAN.md. Do Phase 4 (Evals) only, on branch phase-4-evals. Collect
+~10 public SOPs (record source URL and licence for each; ask me before downloading anything),
+2 gold, 5-8 planted-defect SOPs with the defect written down beforehand. generator/eval/run.ts
+runs the full pipeline and writes generator/eval/results/<date>.md: quotes-found %, step match vs
+gold, validation first-try/after-retry/flagged, planted defect caught, tokens, latency, cost.
+Then Sonnet vs Haiku on the same set if time allows. End with ONE true sentence with numbers.
+Commit, update PLAN.md, teaching block.
+```
+
+### Prompt 5
+```
+Read CLAUDE.md, AUDIT.md, PLAN.md. Do Phase 5 only, on branch phase-5-polish. (a) Langfuse
+tracing around extract/compile/validate, keys from .env, (b) expert review page (dev-only) showing
+each step with its source quote, approve/edit, writing spec.json (skip if I say time is short),
+(c) README "Generator" section with a pipeline diagram and the eval sentence, (d)
+docs/generator/DEMO.md, a 2-minute demo script. Verify in the browser. Commit, update PLAN.md,
+teaching block.
+```

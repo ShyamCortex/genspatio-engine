@@ -1,0 +1,1843 @@
+/* ==========================================================================
+   Industrial training UI.
+
+   Colours come exclusively from CSS custom properties written onto :root by
+   <ThemeRoot>. Toggling the Teach view swaps the whole palette in one place.
+   Print rules live at the bottom — the score sheet is a real deliverable here,
+   because training officers file paper.
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+:root {
+  --font-ui: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  /* These ship with Windows, Android and most Linux distributions, so no font
+     is ever fetched at runtime. */
+  --font-te: 'Noto Sans Telugu', 'Nirmala UI', Gautami, 'Pothana2000', sans-serif;
+  --font-hi: 'Noto Sans Devanagari', 'Nirmala UI', Mangal, sans-serif;
+
+  --touch: 44px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  --topbar-h: 60px;
+  --gap: 12px;
+
+  --dur-fast: 120ms;
+  --dur: 200ms;
+}
+
+body {
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--c-ink);
+  background: var(--c-bg);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+:root[lang='te'] body {
+  font-family: var(--font-te), var(--font-ui);
+  line-height: 1.65;
+}
+
+:root[lang='hi'] body {
+  font-family: var(--font-hi), var(--font-ui);
+  line-height: 1.6;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--c-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ==========================================================================
+   Shell
+   ========================================================================== */
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: var(--c-bg);
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  height: var(--topbar-h);
+  padding: 0 16px;
+  background: var(--c-bg-panel);
+  border-bottom: 2px solid var(--c-line);
+  flex: none;
+  z-index: 5;
+}
+
+.topbar__brand {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+.topbar__title {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar__subtitle {
+  font-size: 11.5px;
+  color: var(--c-ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar__spacer {
+  flex: 1 1 auto;
+}
+
+.topbar__group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.main {
+  flex: 1 1 auto;
+  display: flex;
+  min-height: 0;
+  gap: var(--gap);
+  padding: var(--gap);
+}
+
+.main--bare {
+  padding: 0;
+  gap: 0;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  gap: var(--gap);
+}
+
+.col--side {
+  width: 330px;
+  flex: none;
+}
+
+.col--stage {
+  flex: 1 1 auto;
+  min-width: 0;
+  position: relative;
+}
+
+/* ==========================================================================
+   Panels
+   ========================================================================== */
+
+.panel {
+  background: var(--c-bg-panel);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.panel--grow {
+  flex: 1 1 auto;
+}
+
+.panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--c-line);
+  flex: none;
+}
+
+.panel__title {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-ink-muted);
+  margin: 0;
+}
+
+:root[lang='te'] .panel__title,
+:root[lang='hi'] .panel__title {
+  letter-spacing: 0.02em;
+  text-transform: none;
+  font-size: 12.5px;
+}
+
+.panel__body {
+  padding: 14px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.panel__hint {
+  font-size: 13px;
+  color: var(--c-ink-muted);
+  margin: 0 0 10px;
+}
+
+/* ==========================================================================
+   Buttons
+   ========================================================================== */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--touch);
+  padding: 0 16px;
+  border: 2px solid var(--c-line-strong);
+  border-radius: var(--radius-md);
+  background: var(--c-bg-panel);
+  color: var(--c-ink);
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition: background var(--dur-fast), border-color var(--dur-fast), transform var(--dur-fast);
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--c-bg-panel-alt);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn--primary {
+  background: var(--c-accent);
+  border-color: var(--c-accent);
+  color: var(--c-accent-ink);
+}
+
+.btn--primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+  background: var(--c-accent);
+}
+
+.btn--steel {
+  background: var(--c-steel);
+  border-color: var(--c-steel);
+  color: #fff;
+}
+
+.btn--steel:hover:not(:disabled) {
+  filter: brightness(1.1);
+  background: var(--c-steel);
+}
+
+.btn--danger {
+  color: var(--c-danger);
+  border-color: var(--c-danger);
+  background: var(--c-danger-soft);
+}
+
+.btn--ghost {
+  border-color: transparent;
+  background: transparent;
+}
+
+.btn--ghost:hover:not(:disabled) {
+  background: var(--c-bg-panel-alt);
+}
+
+.btn--icon {
+  padding: 0;
+  width: var(--touch);
+  min-width: var(--touch);
+}
+
+.btn--block {
+  width: 100%;
+}
+
+.btn--sm {
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 13px;
+  border-width: 1px;
+}
+
+.btn--xl {
+  min-height: 62px;
+  font-size: 19px;
+  padding: 0 24px;
+  border-radius: var(--radius-lg);
+}
+
+/* Segmented control ------------------------------------------------------- */
+
+.seg {
+  display: inline-flex;
+  padding: 3px;
+  gap: 3px;
+  background: var(--c-bg-sunk);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-md);
+}
+
+.seg__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--c-ink-muted);
+  font-size: 13.5px;
+  font-weight: 650;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background var(--dur-fast), color var(--dur-fast);
+}
+
+.seg__btn:hover {
+  color: var(--c-ink);
+}
+
+.seg__btn--on {
+  background: var(--c-bg-panel);
+  color: var(--c-accent);
+  box-shadow: 0 1px 3px var(--c-shadow);
+}
+
+.seg--lg .seg__btn {
+  min-height: 46px;
+  font-size: 16px;
+  padding: 0 20px;
+}
+
+/* ==========================================================================
+   Stage
+   ========================================================================== */
+
+.stage {
+  position: relative;
+  height: 100%;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--c-line);
+  background: var(--c-scene-bg);
+  touch-action: none;
+}
+
+.stage--bare {
+  border-radius: 0;
+  border: 0;
+}
+
+.stage__canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.stage__overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.stage__overlay > * {
+  pointer-events: auto;
+}
+
+/* Floating object labels projected from 3D -------------------------------- */
+
+.scene-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 2px 7px;
+  border-radius: var(--radius-sm);
+  background: var(--c-ink);
+  color: var(--c-bg-panel);
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0.92;
+}
+
+.teach .scene-label {
+  font-size: 17px;
+  padding: 4px 11px;
+  font-weight: 750;
+}
+
+/* Carried item chip -------------------------------------------------------- */
+
+.carrying {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--c-accent);
+  color: var(--c-accent-ink);
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 3px 12px var(--c-shadow);
+  pointer-events: none;
+}
+
+.teach .carrying {
+  font-size: 20px;
+  padding: 12px 24px;
+}
+
+/* Stations ------------------------------------------------------------------ */
+
+.navbar {
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 92%;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(10, 14, 18, 0.55);
+  box-shadow: 0 3px 12px var(--c-shadow);
+}
+
+.navbar__here {
+  padding: 0 8px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.teach .navbar__here {
+  font-size: 18px;
+}
+
+/* Continuous interaction progress ------------------------------------------- */
+
+.hold-progress {
+  position: absolute;
+  left: 50%;
+  bottom: 58px;
+  transform: translateX(-50%);
+  width: min(340px, 60%);
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(10, 14, 18, 0.45);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hold-progress__fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--c-accent);
+  transition: width 80ms linear;
+}
+
+.teach .hold-progress {
+  height: 16px;
+  bottom: 74px;
+}
+
+/* Free look ---------------------------------------------------------------- */
+
+.backend-badge {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  padding: 5px 11px;
+  border-radius: var(--radius-sm);
+  background: rgba(10, 14, 18, 0.72);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  max-width: 60%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.freelook-hint {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  max-width: 46%;
+  padding: 8px 14px;
+  border-radius: var(--radius-md);
+  background: var(--c-steel-soft);
+  border: 1px solid var(--c-steel);
+  color: var(--c-steel);
+  font-size: 12.5px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.teach .freelook-hint {
+  font-size: 17px;
+  max-width: 60%;
+}
+
+/* Tutor mode --------------------------------------------------------------- */
+
+.tutor-caption {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  width: min(880px, 88%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 20px;
+  border-radius: var(--radius-lg);
+  background: rgba(12, 16, 20, 0.9);
+  color: #fff;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+}
+
+.tutor-caption__badge {
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--c-hazard);
+}
+
+:root[lang='te'] .tutor-caption__badge,
+:root[lang='hi'] .tutor-caption__badge {
+  text-transform: none;
+  letter-spacing: 0.02em;
+  font-size: 12.5px;
+}
+
+.tutor-caption__line {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.teach .tutor-caption {
+  bottom: 26px;
+  padding: 20px 28px;
+}
+
+.teach .tutor-caption__line {
+  font-size: 30px;
+}
+
+/* Nudge -------------------------------------------------------------------- */
+
+.nudge {
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  transform: translateX(-50%);
+  max-width: 76%;
+  padding: 10px 18px;
+  border-radius: var(--radius-md);
+  background: var(--c-warn-soft);
+  border: 2px solid var(--c-warn);
+  color: var(--c-warn);
+  font-size: 14px;
+  font-weight: 650;
+  text-align: center;
+  box-shadow: 0 3px 12px var(--c-shadow);
+  animation: nudge-in 150ms ease-out;
+  pointer-events: none;
+}
+
+@keyframes nudge-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -8px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* ==========================================================================
+   Instruction card / step list
+   ========================================================================== */
+
+.step__index {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--c-ink-faint);
+}
+
+:root[lang='te'] .step__index,
+:root[lang='hi'] .step__index {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.step__title {
+  font-size: 17px;
+  font-weight: 750;
+  margin: 4px 0 6px;
+}
+
+.step__instruction {
+  font-size: 16px;
+  line-height: 1.45;
+  margin: 0 0 12px;
+}
+
+.teach .step__instruction {
+  font-size: 30px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.teach .step__title {
+  font-size: 22px;
+}
+
+.step__actions {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.step__action {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13.5px;
+  color: var(--c-ink-muted);
+}
+
+.step__action--done {
+  color: var(--c-success);
+}
+
+.step__action--now {
+  color: var(--c-ink);
+  font-weight: 700;
+}
+
+.step__tick {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.step__action--done .step__tick {
+  background: var(--c-success);
+  border-color: var(--c-success);
+  color: #fff;
+}
+
+/* Progress rail ------------------------------------------------------------ */
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rail__item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 9px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  color: var(--c-ink-muted);
+}
+
+.rail__item--current {
+  background: var(--c-accent-soft);
+  color: var(--c-ink);
+  font-weight: 700;
+}
+
+.rail__item--done {
+  color: var(--c-success);
+}
+
+.rail__item--skipped {
+  color: var(--c-danger);
+  text-decoration: line-through;
+}
+
+.rail__dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* ==========================================================================
+   Consequence overlay
+   ========================================================================== */
+
+.flash {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  background: var(--c-danger);
+  animation: flash-out 620ms ease-out forwards;
+}
+
+@keyframes flash-out {
+  0% {
+    opacity: 0.85;
+  }
+  25% {
+    opacity: 0.15;
+  }
+  45% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.consequence {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(10, 14, 18, 0.55);
+}
+
+.consequence__card {
+  width: min(620px, 100%);
+  background: var(--c-bg-panel);
+  border-radius: var(--radius-lg);
+  border-top: 10px solid var(--c-danger);
+  padding: 26px 28px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+}
+
+.consequence__card--warn {
+  border-top-color: var(--c-warn);
+}
+
+.consequence__kicker {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--c-danger);
+}
+
+.consequence__card--warn .consequence__kicker {
+  color: var(--c-warn);
+}
+
+:root[lang='te'] .consequence__kicker,
+:root[lang='hi'] .consequence__kicker {
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+.consequence__title {
+  font-size: 27px;
+  font-weight: 800;
+  margin: 6px 0 12px;
+  line-height: 1.2;
+}
+
+.consequence__why {
+  font-size: 16.5px;
+  line-height: 1.55;
+  margin: 0 0 20px;
+}
+
+.consequence__actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ==========================================================================
+   Teach view
+   ========================================================================== */
+
+.teach {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  /*
+    `.main` is a flex row, so without an explicit grow this collapses to the
+    width of its content — the HUD card — and the 3D canvas renders in a narrow
+    strip down the left with the rest of the screen blank. It looked survivable
+    in a window and became glaring the moment real fullscreen handed it a whole
+    monitor. `min-width: 0` stops the HUD's text from setting a floor.
+  */
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+}
+
+.teach__stage {
+  flex: 1 1 auto;
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+}
+
+.teach__hud {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  width: min(560px, 42vw);
+}
+
+.teach__bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  background: var(--c-bg-panel);
+  border-top: 3px solid var(--c-line);
+}
+
+.frozen-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 7px solid var(--c-steel);
+}
+
+.frozen-chip {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 24px;
+  border-radius: 999px;
+  background: var(--c-steel);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 750;
+  box-shadow: 0 4px 16px var(--c-shadow);
+}
+
+/* ==========================================================================
+   Forms
+   ========================================================================== */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.field__label {
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.input {
+  min-height: var(--touch);
+  padding: 0 12px;
+  border: 2px solid var(--c-line-strong);
+  border-radius: var(--radius-md);
+  background: var(--c-bg-panel);
+  font-size: 15px;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--c-focus);
+}
+
+/* ==========================================================================
+   Quiz and results
+   ========================================================================== */
+
+.centered {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 22px;
+  overflow-y: auto;
+  /*
+    Same trap as `.teach`: as a flex item of `.main` this defaults to
+    `flex: 0 1 auto`, collapses to the width of the card, and "centred" ends up
+    pinned to the left edge of a wide screen. Centring only means anything once
+    the container actually spans the row.
+  */
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+}
+
+.card {
+  width: min(700px, 100%);
+  background: var(--c-bg-panel);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-lg);
+  padding: 26px 28px;
+  box-shadow: 0 8px 28px var(--c-shadow);
+}
+
+.card__title {
+  font-size: 23px;
+  font-weight: 800;
+  margin: 0 0 6px;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 54px;
+  padding: 10px 14px;
+  margin-bottom: 8px;
+  border: 2px solid var(--c-line);
+  border-radius: var(--radius-md);
+  background: var(--c-bg-panel);
+  text-align: left;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color var(--dur-fast), background var(--dur-fast);
+}
+
+.option:hover:not(:disabled) {
+  border-color: var(--c-accent);
+}
+
+.option--picked {
+  border-color: var(--c-accent);
+  background: var(--c-accent-soft);
+}
+
+.option--right {
+  border-color: var(--c-success);
+  background: var(--c-success-soft);
+  color: var(--c-success);
+}
+
+.option--wrong {
+  border-color: var(--c-danger);
+  background: var(--c-danger-soft);
+  color: var(--c-danger);
+}
+
+.feedback {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  font-size: 14.5px;
+  line-height: 1.5;
+  margin-bottom: 14px;
+  border: 1px solid transparent;
+}
+
+.feedback--good {
+  background: var(--c-success-soft);
+  border-color: var(--c-success);
+  color: var(--c-success);
+}
+
+.feedback--bad {
+  background: var(--c-danger-soft);
+  border-color: var(--c-danger);
+  color: var(--c-danger);
+}
+
+.feedback--hint {
+  background: var(--c-steel-soft);
+  border-color: var(--c-steel);
+  color: var(--c-steel);
+}
+
+.score {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin: 10px 0 4px;
+}
+
+.score__value {
+  font-size: 56px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.stamp {
+  display: inline-block;
+  padding: 5px 14px;
+  border: 3px solid currentColor;
+  border-radius: var(--radius-sm);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: rotate(-3deg);
+}
+
+.stamp--pass {
+  color: var(--c-success);
+}
+
+.stamp--fail {
+  color: var(--c-danger);
+}
+
+:root[lang='te'] .stamp,
+:root[lang='hi'] .stamp {
+  text-transform: none;
+  letter-spacing: 0.02em;
+  transform: none;
+}
+
+.sheet-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  margin: 10px 0 18px;
+}
+
+.sheet-table th,
+.sheet-table td {
+  text-align: left;
+  padding: 7px 9px;
+  border-bottom: 1px solid var(--c-line);
+  vertical-align: top;
+}
+
+.sheet-table th {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c-ink-muted);
+}
+
+:root[lang='te'] .sheet-table th,
+:root[lang='hi'] .sheet-table th {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12.5px;
+}
+
+.tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.tag--ok {
+  background: var(--c-success-soft);
+  color: var(--c-success);
+}
+
+.tag--no {
+  background: var(--c-danger-soft);
+  color: var(--c-danger);
+}
+
+.tag--skip {
+  background: var(--c-warn-soft);
+  color: var(--c-warn);
+}
+
+/* ==========================================================================
+   Misc
+   ========================================================================== */
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.muted {
+  color: var(--c-ink-muted);
+}
+
+.tiny {
+  font-size: 12px;
+}
+
+.spread {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+@media (max-width: 1200px) {
+  .col--side {
+    width: 290px;
+  }
+}
+
+@media (max-height: 720px) {
+  :root {
+    --topbar-h: 52px;
+    --gap: 9px;
+  }
+}
+
+/* ==========================================================================
+   Print — the score sheet
+   ==========================================================================
+
+   Training officers file paper. This has to come out of an ordinary browser
+   print dialog as one clean A4 page with somewhere to sign.
+   ========================================================================== */
+
+.print-only {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm 14mm 12mm;
+  }
+
+  html,
+  body,
+  #root {
+    height: auto;
+    overflow: visible;
+    background: #fff;
+    color: #000;
+  }
+
+  /* Everything on screen goes away; only the sheet prints. */
+  .app,
+  .topbar,
+  .main,
+  .stage,
+  .consequence,
+  .flash,
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block;
+  }
+
+  .sheet {
+    font-family: var(--font-ui);
+    font-size: 10.5pt;
+    line-height: 1.35;
+    color: #000;
+  }
+
+  .sheet__head {
+    border-bottom: 2pt solid #000;
+    padding-bottom: 6pt;
+    margin-bottom: 10pt;
+  }
+
+  .sheet__institute {
+    font-size: 12pt;
+    font-weight: 700;
+  }
+
+  .sheet__module {
+    font-size: 15pt;
+    font-weight: 800;
+    margin-top: 2pt;
+  }
+
+  .sheet__meta {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2pt 18pt;
+    margin-bottom: 10pt;
+  }
+
+  .sheet__meta div {
+    border-bottom: 0.5pt dotted #666;
+    padding: 2pt 0;
+  }
+
+  .sheet__meta b {
+    display: inline-block;
+    min-width: 32mm;
+  }
+
+  .sheet table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9.5pt;
+    margin-bottom: 8pt;
+  }
+
+  .sheet th,
+  .sheet td {
+    border: 0.5pt solid #000;
+    padding: 3pt 5pt;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .sheet th {
+    background: #eee;
+    font-size: 8.5pt;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .sheet__score {
+    display: flex;
+    align-items: baseline;
+    gap: 10pt;
+    border: 1.5pt solid #000;
+    padding: 6pt 10pt;
+    margin-bottom: 10pt;
+  }
+
+  .sheet__score-value {
+    font-size: 22pt;
+    font-weight: 800;
+  }
+
+  .sheet__stamp {
+    border: 2pt solid #000;
+    padding: 2pt 8pt;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+  }
+
+  .sheet__signatures {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22pt;
+    margin-top: 18pt;
+  }
+
+  .sheet__sign {
+    border-top: 0.5pt solid #000;
+    padding-top: 3pt;
+    font-size: 9pt;
+  }
+
+  .sheet__note {
+    font-size: 8.5pt;
+    color: #333;
+    margin-top: 10pt;
+  }
+
+  /* Never split a row across pages. */
+  tr,
+  .sheet__score,
+  .sheet__signatures {
+    break-inside: avoid;
+  }
+}
+
+/* Info cards ---------------------------------------------------------------- */
+
+.info-card {
+  position: absolute;
+  min-width: 148px;
+  max-width: 260px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(10, 14, 18, 0.88);
+  color: #fff;
+  box-shadow: 0 4px 16px var(--c-shadow);
+  pointer-events: none;
+  z-index: 6;
+}
+
+.info-card__title {
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+.info-card__subtitle {
+  margin-top: 1px;
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.68;
+}
+
+.info-card__lines {
+  margin: 7px 0 0;
+  display: grid;
+  gap: 3px;
+}
+
+.info-card__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: 11.5px;
+}
+
+.info-card__row dt {
+  opacity: 0.62;
+}
+
+.info-card__row dd {
+  margin: 0;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.teach .info-card {
+  min-width: 210px;
+  padding: 13px 17px;
+}
+
+.teach .info-card__title {
+  font-size: 19px;
+}
+
+.teach .info-card__subtitle {
+  font-size: 15px;
+}
+
+.teach .info-card__row {
+  font-size: 16px;
+}
+
+/* Floors -------------------------------------------------------------------- */
+
+.floorbar {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(10, 14, 18, 0.55);
+  box-shadow: 0 3px 12px var(--c-shadow);
+  pointer-events: auto;
+}
+
+.floorbar__label {
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.72;
+  white-space: nowrap;
+}
+
+.floor-indicator {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(10, 14, 18, 0.55);
+  box-shadow: 0 3px 12px var(--c-shadow);
+  pointer-events: none;
+}
+
+.floor-indicator__level {
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.66;
+}
+
+.floor-indicator__room {
+  color: #fff;
+  font-size: 14px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.teach .floorbar__label {
+  font-size: 16px;
+}
+
+.teach .floor-indicator__level {
+  font-size: 14px;
+}
+
+.teach .floor-indicator__room {
+  font-size: 20px;
+}
+
+/* Furnish sheet ------------------------------------------------------------- */
+
+.furnish-pill {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(10, 14, 18, 0.62);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 12px var(--c-shadow);
+  pointer-events: auto;
+}
+
+.furnish-pill:hover {
+  background: rgba(10, 14, 18, 0.8);
+}
+
+.furnish-pill__count {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.furnish {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  width: min(720px, calc(100% - 24px));
+  max-height: 52%;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-md, 10px);
+  background: rgba(10, 14, 18, 0.9);
+  box-shadow: 0 6px 24px var(--c-shadow);
+  pointer-events: auto;
+  overflow: hidden;
+}
+
+.furnish__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.furnish__title {
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 750;
+}
+
+.furnish__close {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.furnish__close:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.furnish__rows {
+  overflow-y: auto;
+  padding: 6px 14px 12px;
+}
+
+.furnish__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.furnish__row:last-child {
+  border-bottom: 0;
+}
+
+.furnish__category {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 116px;
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.furnish__current {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--c-accent);
+}
+
+.furnish__variants {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.furnish__variant {
+  padding: 5px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.furnish__variant:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.furnish__variant--on {
+  background: var(--c-accent);
+  border-color: var(--c-accent);
+  color: var(--c-accent-ink);
+}
+
+.teach .furnish-pill {
+  font-size: 18px;
+  padding: 12px 22px;
+}
+
+.teach .furnish__title,
+.teach .furnish__category {
+  font-size: 18px;
+}
+
+.teach .furnish__variant {
+  font-size: 16px;
+  padding: 8px 15px;
+}
+
+/* ---------------------------------------------------------------------------
+   WALKTHROUGH CONTROLS
+
+   A walkthrough is being presented to a client, so its chrome stays out of the
+   way: one button for the mode, a strip of bookmarks, and a thumb stick that
+   only appears on a coarse pointer. Everything sits over the canvas and
+   nothing but the buttons takes a pointer event.
+   --------------------------------------------------------------------------- */
+
+.walk-fade {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  pointer-events: none;
+  z-index: 40;
+}
+
+.walk-bar {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  z-index: 20;
+}
+
+.walk-bar button {
+  font: inherit;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  padding: 11px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(18, 24, 31, 0.82);
+  color: #f4f1ea;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: background 120ms ease, transform 120ms ease;
+}
+
+.walk-bar button:hover:not(:disabled) {
+  background: rgba(28, 38, 48, 0.92);
+}
+
+.walk-bar button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.walk-marks {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  max-width: min(720px, calc(100% - 220px));
+  z-index: 20;
+}
+
+.walk-marks__mark {
+  font: inherit;
+  font-size: 12px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(18, 24, 31, 0.7);
+  color: #e9e5dc;
+  cursor: pointer;
+  white-space: nowrap;
+  backdrop-filter: blur(6px);
+}
+
+.walk-marks__mark:hover:not(:disabled) {
+  background: rgba(32, 44, 56, 0.85);
+}
+
+.walk-stick {
+  position: absolute;
+  left: 22px;
+  bottom: 22px;
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(14, 19, 25, 0.42);
+  touch-action: none;
+  z-index: 25;
+  display: grid;
+  place-items: center;
+}
+
+.walk-stick__knob {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: rgba(242, 238, 230, 0.72);
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------------------
+   PLOT CONTEXT: the compass, and the plot card beside it.
+
+   Both sit top-left, out of the way of the walk controls at the bottom. The
+   compass is always there; the card only when you are outside looking at the
+   whole plot, because inside a bedroom the plot's dimensions are not the
+   question.
+   --------------------------------------------------------------------------- */
+
+.compass {
+  position: absolute;
+  left: 18px;
+  top: 18px;
+  z-index: 20;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+}
+
+.compass__face {
+  fill: rgba(18, 24, 31, 0.62);
+  stroke: rgba(255, 255, 255, 0.24);
+  stroke-width: 1.2;
+}
+
+.compass__north {
+  fill: #e2664a;
+}
+
+.compass__south {
+  fill: rgba(238, 234, 226, 0.72);
+}
+
+.compass__mark {
+  fill: #f6f2ea;
+  font: 600 9px/1 system-ui, sans-serif;
+  text-anchor: middle;
+}
+
+.plot-card {
+  position: absolute;
+  left: 18px;
+  top: 92px;
+  z-index: 20;
+  pointer-events: none;
+  width: 132px;
+  padding: 8px 7px 9px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(18, 24, 31, 0.72);
+  backdrop-filter: blur(6px);
+  color: #eee9df;
+  text-align: center;
+}
+
+.plot-card__plot {
+  fill: rgba(226, 220, 206, 0.1);
+  stroke: rgba(238, 234, 226, 0.66);
+  stroke-width: 1.3;
+}
+
+.plot-card__dim {
+  fill: rgba(238, 234, 226, 0.82);
+  font: 500 9px/1 system-ui, sans-serif;
+  text-anchor: middle;
+}
+
+.plot-card__road {
+  stroke: #e2a04a;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.plot-card__road-label {
+  fill: #e2a04a;
+  font: 600 8px/1 system-ui, sans-serif;
+  text-anchor: middle;
+  letter-spacing: 0.06em;
+}
+
+.plot-card__facing {
+  margin-top: 3px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.plot-card__note {
+  margin-top: 2px;
+  font-size: 9.5px;
+  opacity: 0.62;
+  line-height: 1.3;
+}
+
+.plot-card__north {
+  fill: #e2664a;
+  font: 700 9px/1 system-ui, sans-serif;
+  text-anchor: middle;
+}
+
+.plot-card__north-arrow {
+  fill: #e2664a;
+}

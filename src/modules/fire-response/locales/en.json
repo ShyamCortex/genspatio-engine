@@ -1,0 +1,135 @@
+{
+  "brief.title": "Fire emergency: extinguisher selection and use",
+  "tutor.outro": "That is the full response. The alarm went first, the fire was judged, the power was cut, and the right extinguisher fought it from a safe distance with the exit behind. Now switch to Practice and try it yourself.",
+  "mod.fire.tour.water": "Water, plain red. Never on live electrical equipment — the jet conducts.",
+  "mod.fire.tour.foam": "Foam, cream band. Water-based, so it conducts too. Not this one.",
+  "mod.fire.tour.co2": "CO2, black band, with the horn. Non-conducting, no residue. Right for this fire.",
+  "mod.fire.tour.powder": "Dry powder, blue band. Non-conducting and works on almost everything. Also right.",
+  "mod.fire.title": "Fire Emergency Response",
+  "mod.fire.subtitle": "Extinguisher selection and use — workshop electrical fire",
+  "mod.fire.institute": "Industrial Training Institute — Fire Safety",
+
+  "mod.fire.obj.panel": "Electrical panel",
+  "mod.fire.obj.mainSwitch": "Main switch",
+  "mod.fire.obj.rack": "Extinguisher rack",
+  "mod.fire.obj.callPoint": "Fire alarm call point",
+  "mod.fire.obj.exitDoor": "Emergency exit",
+
+  "mod.fire.stn.bench": "Workbench",
+  "mod.fire.stn.rack": "Extinguisher rack",
+  "mod.fire.stn.attack": "Safe distance mark",
+  "mod.fire.stn.exit": "Exit door",
+  "mod.fire.stn.farSide": "Far side of the bench",
+
+  "mod.fire.pt.callPoint": "Break the call point glass",
+  "mod.fire.pt.shout": "Shout: Fire! Fire!",
+  "mod.fire.pt.assessFire": "Look at what is burning",
+  "mod.fire.pt.mainSwitch": "Throw the main switch OFF",
+  "mod.fire.pt.pickWater": "Water extinguisher",
+  "mod.fire.pt.pickFoam": "Foam extinguisher",
+  "mod.fire.pt.pickCo2": "CO2 extinguisher",
+  "mod.fire.pt.pickPowder": "Dry powder extinguisher",
+  "mod.fire.pt.gauge": "Check the pressure gauge",
+  "mod.fire.pt.pullPin": "Pull the safety pin",
+  "mod.fire.pt.aimBase": "Aim at the base of the fire",
+  "mod.fire.pt.squeeze": "Squeeze the lever",
+  "mod.fire.pt.sweepArc": "Sweep side to side",
+  "mod.fire.pt.confirmOut": "Confirm the fire is out",
+
+  "mod.fire.step.alarm.title": "1. Raise the alarm",
+  "mod.fire.step.alarm.i": "People first: break the call point glass, then shout to warn the workshop.",
+  "mod.fire.step.alarm.h": "The red call point is on the wall beside the exit door.",
+
+  "mod.fire.step.assess.title": "2. Assess the fire",
+  "mod.fire.step.assess.i": "Look at what is burning before you touch anything.",
+  "mod.fire.step.assess.h": "Click the burning panel to size it up — it is live electrical equipment.",
+
+  "mod.fire.step.isolate.title": "3. Isolate the power",
+  "mod.fire.step.isolate.i": "Throw the main switch OFF if you can reach it safely.",
+  "mod.fire.step.isolate.h": "The main switch is on the wall to the left of the panel.",
+
+  "mod.fire.step.select.title": "4. Select an extinguisher",
+  "mod.fire.step.select.i": "Go to the rack and take the right extinguisher for an electrical fire.",
+  "mod.fire.step.select.h": "Electrical fire: CO2 or dry powder. Never water or foam on live equipment.",
+  "mod.fire.step.select.take": "Take an extinguisher from the rack",
+
+  "mod.fire.step.gauge.title": "5. Check the gauge",
+  "mod.fire.step.gauge.i": "Check the pressure gauge before you carry it to a fire.",
+  "mod.fire.step.gauge.h": "The needle must sit in the green zone — a flat cylinder dies mid-use.",
+
+  "mod.fire.step.approach.title": "6. Approach to safe distance",
+  "mod.fire.step.approach.i": "Move to the safe distance mark, keeping the exit behind you.",
+  "mod.fire.step.approach.h": "Never let the fire come between you and your way out.",
+
+  "mod.fire.step.attack.title": "7. PASS: fight the fire",
+  "mod.fire.step.attack.i": "Pull the pin, aim at the base, squeeze, and sweep side to side.",
+  "mod.fire.step.attack.h": "Hold your aim on the BASE of the fire, not the flames, then sweep.",
+
+  "mod.fire.step.evacuate.title": "8. Evacuate",
+  "mod.fire.step.evacuate.i": "Back away facing the fire and leave by the emergency exit.",
+  "mod.fire.step.evacuate.h": "The job is done at the door, not at the fire.",
+
+  "mod.fire.rule.conduction.title": "The jet conducted",
+  "mod.fire.rule.conduction.why": "Water and foam conduct electricity. On live equipment the jet becomes a wire straight back to your hands. Electrical fire: CO2 or dry powder only.",
+
+  "mod.fire.rule.fireSpread.title": "The fire took the workshop",
+  "mod.fire.rule.fireSpread.why": "A fire doubles while you hesitate. It was fightable for less than a minute — after that the only correct action was to get out.",
+
+  "mod.fire.rule.extinguisherFailed.title": "The extinguisher died mid-use",
+  "mod.fire.rule.extinguisherFailed.why": "You never checked the pressure gauge. A flat cylinder gives a few seconds and stops — and you find out standing in front of a fire.",
+
+  "mod.fire.rule.beyondIncipient.title": "Beyond the incipient stage",
+  "mod.fire.rule.beyondIncipient.why": "The fire has outgrown first-aid firefighting. From this moment the correct action is to evacuate — extinguishers are for small fires only.",
+
+  "mod.fire.rule.wrongAgentDead.title": "Wrong extinguisher",
+  "mod.fire.rule.wrongAgentDead.why": "Water and foam are never used on electrical equipment, even isolated — and they are barely touching this fire. CO2 or dry powder was the choice.",
+
+  "mod.fire.rule.tooLate.title": "Too late to fight",
+  "mod.fire.rule.tooLate.why": "The fire is beyond the incipient stage. Fighting it now risks your life for a building. Evacuate — the exit is the only correct move.",
+
+  "mod.fire.rule.escapeBlocked.title": "Escape route blocked",
+  "mod.fire.rule.escapeBlocked.why": "You put the fire between yourself and the exit. If it flares or the extinguisher dies, there is no way out. Always fight with the exit at your back.",
+
+  "mod.fire.rule.outOfOrder.title": "Out of order",
+  "mod.fire.rule.outOfOrder.why": "That belongs at a different point in the response. The order exists so the alarm is raised, the fire is judged, and the power is dead before anyone gets close.",
+
+  "mod.fire.rule.noAlarm.title": "Nobody knows",
+  "mod.fire.rule.noAlarm.why": "You started dealing with the fire before raising the alarm. If it beats you, the workshop finds out when the smoke does. People first, always.",
+
+  "mod.fire.tool.water": "Water (red)",
+  "mod.fire.tool.foam": "Foam (cream band)",
+  "mod.fire.tool.co2": "CO2 (black band)",
+  "mod.fire.tool.powder": "Dry powder (blue band)",
+
+  "mod.fire.quiz.class": "A fire in live electrical equipment is treated as which class?",
+  "mod.fire.quiz.class.a": "Class A — ordinary solids like wood and paper",
+  "mod.fire.quiz.class.a.fb": "Class A is wood, paper, cloth. Live equipment needs a non-conducting agent.",
+  "mod.fire.quiz.class.b": "Class C — live electrical equipment",
+  "mod.fire.quiz.class.b.fb": "Correct. Live equipment is Class C here: only non-conducting agents are safe.",
+  "mod.fire.quiz.class.c": "Class B — flammable liquids",
+  "mod.fire.quiz.class.c.fb": "Class B is petrol, oil, solvents. This is live electrical equipment.",
+
+  "mod.fire.quiz.choose": "Which extinguisher is correct for a live electrical fire?",
+  "mod.fire.quiz.choose.a": "Water — it cools fastest",
+  "mod.fire.quiz.choose.a.fb": "Water conducts. On live equipment the jet is a wire back to your hands.",
+  "mod.fire.quiz.choose.b": "CO2 or dry powder",
+  "mod.fire.quiz.choose.b.fb": "Correct. Both are non-conducting; CO2 also leaves no residue on the equipment.",
+  "mod.fire.quiz.choose.c": "Foam — it smothers the fire",
+  "mod.fire.quiz.choose.c.fb": "Foam is water-based and conducts. Never on live equipment.",
+
+  "mod.fire.quiz.aim": "Where do you aim the extinguisher?",
+  "mod.fire.quiz.aim.a": "At the base of the fire",
+  "mod.fire.quiz.aim.a.fb": "Correct. The fuel is at the base — the flames are just the symptom.",
+  "mod.fire.quiz.aim.b": "At the flames",
+  "mod.fire.quiz.aim.b.fb": "Spraying flames wastes the agent while the fuel keeps burning below.",
+  "mod.fire.quiz.aim.c": "At the smoke",
+  "mod.fire.quiz.aim.c.fb": "Smoke is the exhaust, not the fire. Aim at the base, where the fuel is.",
+
+  "mod.fire.quiz.first": "You discover a small fire. What is your FIRST action?",
+  "mod.fire.quiz.first.a": "Fetch the nearest extinguisher",
+  "mod.fire.quiz.first.a.fb": "Not yet. If the fire beats you, nobody knows it exists. Alarm first.",
+  "mod.fire.quiz.first.b": "Isolate the power supply",
+  "mod.fire.quiz.first.b.fb": "Important, but second. People cannot escape a fire they have not been told about.",
+  "mod.fire.quiz.first.c": "Raise the alarm and shout a warning",
+  "mod.fire.quiz.first.c.fb": "Correct. People first: the alarm buys everyone else time, whatever happens next."
+}

@@ -9,7 +9,7 @@ Target: about 47 focused hours, done by **12 Nov 2026**. Based on `docs/generato
 |---|---|---|---|---|
 | S Setup | **done 2 Nov** | `main` | `53bdae1`, `0924ad6` | CI green: typecheck + 533/533 tests on Node 22 |
 | 0a Contract | **done 3 Nov** | `phase-0a-contract` | `7084d29` | 596/596 tests (was 533); typecheck clean; browser proof done. See "0a findings" |
-| 0b Headless runner | **done 3 Nov** (local) | `phase-0b-runner` | `195d0d9` | 606/606 tests (was 596); typecheck clean; GitHub Actions: not yet confirmed (branch not pushed). See "0b findings" |
+| 0b Headless runner | **done 3 Nov** | `phase-0b-runner` | `195d0d9` | 606/606 tests (was 596); typecheck clean; GitHub Actions green on Node 22 (run 41508638547, 606/606). See "0b findings" |
 | 0c Catalogs | not started | `phase-0c-catalogs` | — | |
 | 0d Real numbers | not started | — | — | your measurements |
 | 1 Extract | not started | `phase-1-extract` | — | |

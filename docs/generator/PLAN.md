@@ -7,7 +7,7 @@ Target: about 47 focused hours, done by **12 Nov 2026**. Based on `docs/generato
 
 | Phase | Status | Branch | Commit | Notes |
 |---|---|---|---|---|
-| S Setup | not started | `main` | — | first commit, `.env` ignore, CI |
+| S Setup | **done 2 Nov** | `main` | `53bdae1`, `0924ad6` | CI green: typecheck + 533/533 tests on Node 22 |
 | 0a Contract | not started | `phase-0a-contract` | — | |
 | 0b Headless runner | not started | `phase-0b-runner` | — | |
 | 0c Catalogs | not started | `phase-0c-catalogs` | — | |
@@ -33,6 +33,13 @@ Target: about 47 focused hours, done by **12 Nov 2026**. Based on `docs/generato
    the thin slice reuses LOTO's room, renderers, stations and colliders unchanged.
 
 ## Key decisions
+
+Approved by Shyam on 2 Nov: D1, with Fire hazard-rate formulas out of scope. Villa stays in
+place, unmodified, tests kept green, and excluded from the Generator. SDK names (`output_config.format`,
+`zodOutputFormat`, `client.messages.parse`) were checked by Shyam against platform.claude.com
+on 2 Nov. Re-check them in Phase 1 anyway.
+
+Remote: https://github.com/ShyamCortex/genspatio-engine (private).
 
 **D1 — `ModuleSpec` (JSON) + `hydrateSpec()`, not "JSON = ModuleConfig".**
 A `ModuleSpec` is plain JSON: ids, scene objects (renderer keys only), points, steps, rules,

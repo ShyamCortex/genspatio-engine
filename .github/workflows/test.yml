@@ -1,0 +1,23 @@
+# Every push and pull request runs the whole suite: the procedure machine,
+# both trade modules' scenarios, the module contract over every module the
+# build discovers, and the typecheck. Node 22 because the Generator's tracing
+# SDK (Langfuse) needs 22+, so the engine is held to it from the start.
+name: test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npx vitest run

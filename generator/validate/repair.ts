@@ -15,7 +15,11 @@
  *                    cannot gain clicks that belong to a different job. Its point
  *                    comes with it if missing.
  *   remove_rule_ref  take a rule id out of a step's onEnterRuleIds.
- *   remove_rule      delete a rule, and every reference to it.
+ *   remove_rule      ask to delete a rule. NEVER carried out: a rule is a safety
+ *                    consequence the room enforces, and a model that cannot fix
+ *                    an issue must not fix it by removing the thing that reports
+ *                    it. The request is refused and the module ends 'needs_human'
+ *                    (retry.ts), so a person decides.
  *   flag_step        give up on one step: take it out of the module and list it
  *                    in review.json for a human, exactly as Compile flags the
  *                    steps it cannot place. The module keeps at least one step.
@@ -62,6 +66,8 @@ export interface RepairOutcome {
   module: GeneratedModule
   applied: RepairOp[]
   rejected: { op: RepairOp; why: string }[]
+  /** Refused operations that also mean "a person must decide" (today: any rule deletion). */
+  needsPerson: { op: RepairOp; why: string }[]
 }
 
 const ROOM_LOCALES: Record<LocaleCode, Record<string, string>> = { en: enRoom, te: teRoom, hi: hiRoom }
@@ -69,11 +75,14 @@ const roomPoints = new Map(ROOM.points.map((p) => [p.id, p]))
 const roomActions = new Map(ROOM.procedure.steps.flatMap((s) => s.actions.map((a) => [a.id, a] as const)))
 
 class Refused extends Error {}
+/** A refusal that also ends the repair: the model asked for something only a person may decide. */
+class NeedsPerson extends Refused {}
 
 export function applyRepair(module: GeneratedModule, ops: RepairOp[]): RepairOutcome {
   let current = structuredClone(module)
   const applied: RepairOp[] = []
   const rejected: RepairOutcome['rejected'] = []
+  const needsPerson: RepairOutcome['needsPerson'] = []
   for (const op of ops) {
     // Each op works on its own copy, so a refusal half-way leaves nothing behind.
     const draft = structuredClone(current)
@@ -84,9 +93,10 @@ export function applyRepair(module: GeneratedModule, ops: RepairOp[]): RepairOut
     } catch (e) {
       if (!(e instanceof Refused)) throw e
       rejected.push({ op, why: e.message })
+      if (e instanceof NeedsPerson) needsPerson.push({ op, why: e.message })
     }
   }
-  return { module: current, applied, rejected }
+  return { module: current, applied, rejected, needsPerson }
 }
 
 function applyOne(m: GeneratedModule, op: RepairOp) {
@@ -159,13 +169,9 @@ function removeRuleRef(m: GeneratedModule, stepId: string, ruleId: string) {
   if (step.onEnterRuleIds.length === 0) delete step.onEnterRuleIds
 }
 
-function removeRule(m: GeneratedModule, ruleId: string) {
-  const rules = m.spec.procedure.rules
-  if (!rules.some((r) => r.id === ruleId)) throw new Refused(`rule "${ruleId}" is not in the module`)
-  m.spec.procedure.rules = rules.filter((r) => r.id !== ruleId)
-  for (const step of m.spec.procedure.steps) {
-    if (step.onEnterRuleIds?.includes(ruleId)) removeRuleRef(m, step.id, ruleId)
-  }
+function removeRule(m: GeneratedModule, ruleId: string): never {
+  if (!m.spec.procedure.rules.some((r) => r.id === ruleId)) throw new Refused(`rule "${ruleId}" is not in the module`)
+  throw new NeedsPerson(`rule "${ruleId}" is a safety rule and is never deleted by a repair; a person must decide`)
 }
 
 function flagStep(m: GeneratedModule, stepId: string, reason: string) {

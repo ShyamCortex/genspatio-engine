@@ -14,8 +14,8 @@ Target: about 47 focused hours, done by **12 Nov 2026**. Based on `docs/generato
 | 0d Real numbers | not started | — | — | your measurements |
 | 1 Extract | **done 3 Nov** | `phase-1-extract` | merged as PR #5 (`7838c79`) | 681/681 tests (was 622); typecheck clean; CI green on `main`; live OSHA run OK (all quotes found, 12/13 steps vs DRAFT gold, $0.0476); gold + threshold still need owner review. See "D5" and "1 findings" |
 | 2 Compile | **done 3 Nov** | `phase-2-compile` | merged as PR #6 (`c3600ff`) | 723/723 tests (was 681); typecheck clean; CI green (PR and `main`); live OSHA compile OK ($0.0667, 4 calls), module `gen-osha-appa` plays end to end: 7 of 13 steps compiled, 6 flagged for a human. `@types/node` added, `node-shim.d.ts` removed. See "2 findings" |
-| 3 Validate + retry | **done 3 Nov** | `phase-3-validate` | see PR | 745/745 tests (was 723); typecheck clean; seven checks incl. the 0b perfect trainee; live demo: planted unreachable step repaired on the first retry ($0.009014, 1 call), back to exactly the committed spec. Validation does NOT catch a physically unsafe order (verify before isolate passes). See "3 findings" |
-| 4 Evals | not started | `phase-4-evals` | — | never cut |
+| 3 Validate + retry | **done 3 Nov** | `phase-3-validate` | merged as PR #8 (`65f7382`) | 745/745 tests (was 723); typecheck clean; seven checks incl. the 0b perfect trainee; live demo: planted unreachable step repaired on the first retry ($0.009014, 1 call), back to exactly the committed spec. Validation does NOT catch a physically unsafe order (verify before isolate passes). See "3 findings" |
+| 4 Evals | **Part A done 3 Nov; Part B waiting on owner** | `phase-4-evals` | see PR | 778/778 tests (was 745); typecheck clean. Both Phase 3 gaps closed (order check, rule-delete block); eval harness + live table for OSHA ("dev, not held out"): 5 of 5 planted defects caught. New SOPs proposed, not yet picked, fetched or run. See "4 findings (Part A)" |
 | 5 Review + polish | not started | `phase-5-polish` | — | |
 
 ---
@@ -411,6 +411,43 @@ Hours are my estimates for focused work with Claude Code, not guarantees.
 - Sonnet vs Haiku on the same set (cut first if short on time).
 - **Done when:** one true sentence with numbers, e.g. "On N SOPs, X% produced a playable module
   with no human edits; all M planted defects were flagged."
+
+**4 findings (Part A, 3 Nov).** All OSHA Appendix A numbers are **dev, not held out**, and the gold
+is still a DRAFT.
+- **Phase 3 gap closed: order.** New eighth check `order` in `validate/checks.ts`: the module's
+  steps must run in the SOP's order, taken from each step's `order` in review.json (the IR's own
+  numbering). New planted defect `wrong-order` ("test for dead" moved ahead of "isolate"): every
+  other check passes it and the perfect trainee scores 100, only `order` fails it. The committed
+  `gen-osha-appa/review.json` gained `"order": "pass"` in its validation block, nothing else.
+  *Limit:* it holds the module to the IR. An SOP that is itself in an unsafe order passes.
+- **Phase 3 gap closed: rule deletion.** `remove_rule` is never carried out (`repair.ts`: refused,
+  marked "needs a person"). `retry.ts` stops the loop at once and ends `needs_human`, even if the
+  module would then validate; `needsHumanBecause` is written to review.json. Enforced in code; the
+  prompt (`repair-v1`) is unchanged so the saved live repair still replays. Proven by tests only:
+  in the live run below the model never asked to delete a rule.
+- **Harness** (`generator/eval/`): `harness.ts` (per-SOP metrics, planted defects, recording and
+  replay), `evaluate.ts`, `report.ts` (markdown), `run.ts` (CLI), `cases.ts` (the SOP list).
+  `npx vite-node generator/eval/run.ts` replays the committed recording offline;
+  `--live` calls the model, re-records and rewrites the table. CI never calls the API:
+  `committed.test.ts` regenerates the committed JSON from the recording and requires an exact match,
+  and requires the markdown to be exactly the rendering of that JSON.
+- **Live run (the only one this phase), 11 calls, $0.1996 as reported by OpenRouter, 97.6 s in model
+  calls.** Table: `docs/generator/evals/2026-11-03.{md,json}`. On OSHA (dev): extraction valid, 0 of
+  21 quotes wrong, step recall 13/13 and precision 13/13 against the DRAFT gold (Phase 1's run scored
+  12/13: same SOP, same prompt, different sample, so the 12/13 was sampling, not a fixed property),
+  7 compiled / 6 flagged, validator `valid`, 0 repair calls, $0.1209 and 61.7 s for the three stages.
+- **Planted defects: 5 of 5 caught** (the validator's first look failed on each). Where the repair
+  loop ended: `missing-point`, `unreachable-step`, `dangling-rule` repaired in 1 call each;
+  `silent-mistake` `needs_human` after 2 calls (nothing can restore a rule); **`wrong-order`
+  "repaired" by the model choosing `flag_step s7`**: it removed the verify step from the module and
+  handed it to a person. The module is consistent but no longer teaches testing for dead. Whether
+  an order failure should be allowed to end `repaired` by dropping a step is an owner decision; not
+  changed.
+- **Not done on purpose:** no model run on any new SOP; no held-out numbers; Haiku comparison;
+  tracing (Langfuse is Phase 5 and needs keys, so it is not started).
+- **Part B (waiting):** three public-domain SOPs proposed (two lockouts that fit the room, one
+  that mostly does not). On the owner's pick they are fetched into `generator/fixtures/`; the owner
+  writes the gold IR by hand before any model run.
 
 ### 5 — Review + polish (≈6 h)
 - Expert review page (cut second): a dev-only route listing steps with source quotes, approve/edit,

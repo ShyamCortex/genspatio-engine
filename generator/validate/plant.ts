@@ -17,6 +17,9 @@
  *   silent-mistake    the "out-of-order" rule is gone, so starting a later step
  *                     early skips steps with no consequence. No repair operation
  *                     can bring a rule back, so this one must end 'needs_human'.
+ *   wrong-order       "test for dead" (s7) sits ahead of "isolate" (s4). Every
+ *                     runtime check passes (3 findings); only the order check
+ *                     catches it. No operation reorders, so it ends 'needs_human'.
  *
  * Used by the tests and by `generator/cli.ts validate --plant <kind>` (the live
  * demo). A planted module is never written to src/modules/.
@@ -24,8 +27,17 @@
 
 import type { GeneratedModule } from './checks'
 
-export const PLANTS = ['missing-point', 'unreachable-step', 'dangling-rule', 'silent-mistake'] as const
+export const PLANTS = ['missing-point', 'unreachable-step', 'dangling-rule', 'silent-mistake', 'wrong-order'] as const
 export type PlantKind = (typeof PLANTS)[number]
+
+/** One line each, for the eval table: what was broken. */
+export const PLANT_DESCRIPTIONS: Record<PlantKind, string> = {
+  'missing-point': 'the isolator handle point is deleted; two actions and a rule still name it',
+  'unreachable-step': 'the lock step loses "pick up the hasp", so it and everything after it can never be reached',
+  'dangling-rule': 'the verify step names a step-entry rule the module does not have',
+  'silent-mistake': 'the "out-of-order" rule is deleted, so skipping ahead has no consequence',
+  'wrong-order': '"test for dead" (verify) is moved ahead of "isolate"; the room allows it, the SOP does not',
+}
 
 export function plant(module: GeneratedModule, kind: PlantKind): GeneratedModule {
   const m = structuredClone(module)
@@ -42,8 +54,14 @@ export function plant(module: GeneratedModule, kind: PlantKind): GeneratedModule
     lock.actions = lock.actions.filter((a) => a.id !== 'a-hasp-pick')
   } else if (kind === 'dangling-rule') {
     step('s7').onEnterRuleIds = ['no-lock-work']
-  } else {
+  } else if (kind === 'silent-mistake') {
     procedure.rules = procedure.rules.filter((r) => r.id !== 'out-of-order')
+  } else {
+    // "Test for dead" (s7) ahead of "isolate" (s4): the room allows it, the SOP does not.
+    const verify = step('s7')
+    const rest = procedure.steps.filter((s) => s !== verify)
+    rest.splice(rest.indexOf(step('s4')), 0, verify)
+    procedure.steps = rest
   }
   return m
 }

@@ -10,7 +10,7 @@
  * screen replaces EVERY module. So nothing reaches src/modules/ until it passes
  * this file.
  *
- * Seven checks, each a list of plain sentences (empty = pass):
+ * Eight checks, each a list of plain sentences (empty = pass):
  *
  *   schema        the spec parses as a ModuleSpec (Zod). If not, stop: the other
  *                 checks would only describe the same broken shape again.
@@ -23,6 +23,13 @@
  *                 assets.json, every point kind in interactions.json.
  *   quotes        every step in review.json carries a quote that is in the SOP,
  *                 and every step in the module is in review.json.
+ *   order         the module's steps run in the SOP's order. review.json keeps
+ *                 each step's position in the SOP (the IR's `order`); a step
+ *                 that comes before one the SOP puts earlier is an error. The
+ *                 other checks cannot see this: the room does not stop a trainee
+ *                 testing for dead before the isolator is open, so a module with
+ *                 "verify" ahead of "isolate" plays and scores 100. This check
+ *                 holds the module to the IR; it does not judge the IR itself.
  *   reachability  a static pass: can each action's point EVER be usable, given
  *                 the world values this module's actions can produce? Catches a
  *                 gate that nothing can open, and names the key.
@@ -72,6 +79,7 @@ export const CHECKS = [
   'references',
   'catalog',
   'quotes',
+  'order',
   'reachability',
   'perfect-run',
   'wrong-clicks',
@@ -123,6 +131,7 @@ export function validateModule(module: GeneratedModule, opts: { sopText?: string
     run('references', refs.issues)
     run('catalog', catalogIssues(spec, module.review))
     if (module.review && opts.sopText !== undefined) run('quotes', quoteIssues(spec, module.review, opts.sopText))
+    if (module.review) run('order', orderIssues(spec, module.review))
 
     if (config && refs.issues.length === 0) {
       run('reachability', reachabilityIssues(spec))
@@ -228,6 +237,28 @@ function quoteIssues(spec: ModuleSpec, review: Review, sopText: string): string[
   const compiled = new Set(review.steps.filter((s) => s.status === 'compiled').map((s) => s.irStepId))
   for (const step of spec.procedure.steps) {
     if (!compiled.has(step.id)) issues.push(`step ${step.id} is in the module but not listed as compiled in review.json, so it has no SOP quote`)
+  }
+  return issues
+}
+
+// ---------------------------------------------------------------------------
+// order
+// ---------------------------------------------------------------------------
+
+function orderIssues(spec: ModuleSpec, review: Review): string[] {
+  const sopPosition = new Map(review.steps.map((s) => [s.irStepId, s.order]))
+  const issues: string[] = []
+  // Steps with no entry in review.json are the quotes check's business, not this one's.
+  const known = spec.procedure.steps.filter((s) => sopPosition.has(s.id))
+  for (let i = 1; i < known.length; i++) {
+    const before = known[i - 1]
+    const after = known[i]
+    if (sopPosition.get(before.id)! > sopPosition.get(after.id)!) {
+      issues.push(
+        `step ${before.id} (SOP step ${sopPosition.get(before.id)}) comes before step ${after.id} (SOP step ${sopPosition.get(after.id)}) ` +
+          `in the module, but the SOP puts step ${sopPosition.get(after.id)} first`,
+      )
+    }
   }
   return issues
 }

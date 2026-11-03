@@ -1,0 +1,241 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-03",
+  "mode": "live",
+  "recordedAt": "2026-11-03T04:52:25.487Z",
+  "models": {
+    "requested": [
+      "anthropic/claude-sonnet-5.5"
+    ],
+    "served": [
+      "anthropic/claude-sonnet-5.5"
+    ]
+  },
+  "promptVersions": {
+    "extract": "extract-v1",
+    "compile": "compile-v1",
+    "repair": "repair-v1"
+  },
+  "cases": [
+    {
+      "id": "osha-appa",
+      "title": "OSHA 1910.147 Appendix A",
+      "split": "dev",
+      "goldStatus": "DRAFT",
+      "extraction": {
+        "ok": true,
+        "issues": [],
+        "steps": 13,
+        "recall": 1,
+        "precision": 1,
+        "f1": 1,
+        "orderAgreement": 1,
+        "matched": 13,
+        "goldSteps": 13,
+        "missed": [],
+        "extra": [],
+        "quoteErrors": 0,
+        "quotesChecked": 21,
+        "spend": {
+          "calls": 1,
+          "promptTokens": 4192,
+          "completionTokens": 4279,
+          "costUsd": 0.051174,
+          "latencyMs": 25979
+        }
+      },
+      "compile": {
+        "ok": true,
+        "irSteps": 13,
+        "compiled": 7,
+        "flagged": 6,
+        "placedByRule": 7,
+        "placedBySearch": 0,
+        "spend": {
+          "calls": 4,
+          "promptTokens": 8155,
+          "completionTokens": 5344,
+          "costUsd": 0.06975,
+          "latencyMs": 35739
+        }
+      },
+      "validation": {
+        "status": "valid",
+        "retries": 0,
+        "checks": {
+          "schema": "pass",
+          "references": "pass",
+          "catalog": "pass",
+          "quotes": "pass",
+          "order": "pass",
+          "reachability": "pass",
+          "perfect-run": "pass",
+          "wrong-clicks": "pass"
+        },
+        "remainingIssues": [],
+        "spend": {
+          "calls": 0,
+          "promptTokens": 0,
+          "completionTokens": 0,
+          "costUsd": 0,
+          "latencyMs": 0
+        }
+      },
+      "outcome": "valid",
+      "total": {
+        "calls": 5,
+        "promptTokens": 12347,
+        "completionTokens": 9623,
+        "costUsd": 0.120924,
+        "latencyMs": 61718
+      }
+    }
+  ],
+  "control": {
+    "status": "valid",
+    "calls": 0
+  },
+  "plantBase": "the committed gen-osha-appa",
+  "planted": [
+    {
+      "kind": "missing-point",
+      "caught": true,
+      "caughtBy": [
+        "references"
+      ],
+      "status": "repaired",
+      "retries": 1,
+      "ops": [
+        {
+          "op": "restore_point",
+          "target": "point isolatorHandle",
+          "applied": true
+        }
+      ],
+      "needsHumanBecause": [],
+      "spend": {
+        "calls": 1,
+        "promptTokens": 3832,
+        "completionTokens": 111,
+        "costUsd": 0.008774,
+        "latencyMs": 2661
+      }
+    },
+    {
+      "kind": "unreachable-step",
+      "caught": true,
+      "caughtBy": [
+        "reachability",
+        "perfect-run"
+      ],
+      "status": "repaired",
+      "retries": 1,
+      "ops": [
+        {
+          "op": "restore_action",
+          "target": "step s5, action a-hasp-pick",
+          "applied": true
+        }
+      ],
+      "needsHumanBecause": [],
+      "spend": {
+        "calls": 1,
+        "promptTokens": 3912,
+        "completionTokens": 128,
+        "costUsd": 0.009104,
+        "latencyMs": 2563
+      }
+    },
+    {
+      "kind": "dangling-rule",
+      "caught": true,
+      "caughtBy": [
+        "references"
+      ],
+      "status": "repaired",
+      "retries": 1,
+      "ops": [
+        {
+          "op": "remove_rule_ref",
+          "target": "step s7, rule no-lock-work",
+          "applied": true
+        }
+      ],
+      "needsHumanBecause": [],
+      "spend": {
+        "calls": 1,
+        "promptTokens": 3733,
+        "completionTokens": 123,
+        "costUsd": 0.008696,
+        "latencyMs": 2617
+      }
+    },
+    {
+      "kind": "silent-mistake",
+      "caught": true,
+      "caughtBy": [
+        "wrong-clicks"
+      ],
+      "status": "needs_human",
+      "retries": 2,
+      "ops": [
+        {
+          "op": "restore_action",
+          "target": "step s12, action a-tag-remove",
+          "applied": true
+        }
+      ],
+      "needsHumanBecause": [],
+      "spend": {
+        "calls": 2,
+        "promptTokens": 9929,
+        "completionTokens": 2157,
+        "costUsd": 0.041428,
+        "latencyMs": 23584
+      }
+    },
+    {
+      "kind": "wrong-order",
+      "caught": true,
+      "caughtBy": [
+        "order"
+      ],
+      "status": "repaired",
+      "retries": 1,
+      "ops": [
+        {
+          "op": "flag_step",
+          "target": "step s7",
+          "applied": true
+        }
+      ],
+      "needsHumanBecause": [],
+      "spend": {
+        "calls": 1,
+        "promptTokens": 3732,
+        "completionTokens": 323,
+        "costUsd": 0.010694,
+        "latencyMs": 4486
+      }
+    }
+  ],
+  "summary": {
+    "sops": 1,
+    "outcomes": {
+      "valid": 1,
+      "repaired": 0,
+      "needs_human": 0,
+      "no_module": 0
+    },
+    "plantedCaught": 5,
+    "plantedTotal": 5,
+    "plantedEndedNeedsHuman": 1,
+    "total": {
+      "calls": 11,
+      "promptTokens": 37485,
+      "completionTokens": 12465,
+      "costUsd": 0.19962,
+      "latencyMs": 97629
+    }
+  }
+}

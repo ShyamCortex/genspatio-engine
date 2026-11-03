@@ -11,6 +11,10 @@
  *      |
  *      still failing after `maxRetries` model calls --> 'needs_human'
  *
+ * A reply that asks to DELETE A RULE ends the loop at once as 'needs_human',
+ * even if the module would then validate (see repair.ts). That is enforced in
+ * code; the prompt's "do not remove a safety rule" is only the first line.
+ *
  * Why a cap, and why 2. Each retry costs a model call, and a model that could
  * not fix a problem with the issue list in front of it twice is unlikely to on
  * a third: by then the problem is usually that the room cannot do what the SOP
@@ -51,6 +55,8 @@ export interface ValidationRecord {
   retries: number
   checks: Record<CheckName, 'pass' | 'fail' | 'skipped'>
   perfectRun?: PerfectRunSummary
+  /** Why a person must decide although the loop could have gone on (a rule deletion was requested). */
+  needsHumanBecause?: string[]
   /** Every operation the model asked for, applied or refused, in order. */
   repairs: { retry: number; op: RepairOp['op']; target: string; reason: string; applied: boolean; refusedBecause?: string }[]
   remainingIssues: Issue[]
@@ -97,8 +103,9 @@ export async function validateWithRetry(
   let report = validateModule(current, { sopText: opts.sopText })
   let feedback: string[] = []
   let retries = 0
+  const needsHumanBecause: string[] = []
 
-  while (!report.ok && retries < maxRetries && report.checks.schema !== 'fail') {
+  while (!report.ok && retries < maxRetries && report.checks.schema !== 'fail' && needsHumanBecause.length === 0) {
     retries++
     const user = JSON.stringify(
       {
@@ -136,14 +143,17 @@ export async function validateWithRetry(
     ]
     current = outcome.module
     report = validateModule(current, { sopText: opts.sopText })
+    needsHumanBecause.push(...outcome.needsPerson.map((r) => `${r.op.op} (${target(r.op)}): ${r.why}`))
   }
 
-  const status: ValidationStatus = report.ok ? (retries === 0 ? 'valid' : 'repaired') : 'needs_human'
+  const status: ValidationStatus =
+    needsHumanBecause.length > 0 ? 'needs_human' : report.ok ? (retries === 0 ? 'valid' : 'repaired') : 'needs_human'
   const record: ValidationRecord = {
     status,
     retries,
     checks: report.checks,
     ...(report.perfectRun && { perfectRun: report.perfectRun }),
+    ...(needsHumanBecause.length > 0 && { needsHumanBecause }),
     repairs,
     remainingIssues: report.issues,
   }

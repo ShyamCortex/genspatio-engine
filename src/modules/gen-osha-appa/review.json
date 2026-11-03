@@ -401,6 +401,7 @@
       "references": "pass",
       "catalog": "pass",
       "quotes": "pass",
+      "order": "pass",
       "reachability": "pass",
       "perfect-run": "pass",
       "wrong-clicks": "pass"

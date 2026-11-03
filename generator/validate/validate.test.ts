@@ -32,7 +32,7 @@ import type { LlmFn, LlmRequest } from '../llm'
 import { validateModule } from './checks'
 import type { GeneratedModule } from './checks'
 import { PLANTS, plant } from './plant'
-import { applyRepair } from './repair'
+import { applyRepair, reorderToSopOrder } from './repair'
 import type { RepairOp } from './repair'
 import { validateWithRetry } from './retry'
 
@@ -269,13 +269,62 @@ describe('retry: after two failed tries the module goes to a human', () => {
     expect(out.record.remainingIssues.every((i) => i.check === 'wrong-clicks')).toBe(true)
   })
 
-  it('wrong order has no repair operation either: two empty tries, then needs_human, order check still failing', async () => {
-    const { llm, requests } = scripted([], [])
-    const out = await validateWithRetry(plant(good, 'wrong-order'), { llm, sopText })
+  it('wrong order is fixed by CODE: re-sorted into the SOP order with no model call, and the result is exactly the committed module', async () => {
+    const out = await validateWithRetry(plant(good, 'wrong-order'), { llm: noModel, sopText }) // noModel throws if it is called
+    expect(out.status).toBe('repaired')
+    expect(out.record.retries).toBe(0)
+    expect(out.calls).toEqual([])
+    expect(out.record.codeRepairs).toEqual([{ kind: 'reorder_steps', detail: 's1, s3, s7, s4, s5, s12, s13 -> s1, s3, s4, s5, s7, s12, s13' }])
+    expect(out.record.repairs).toEqual([])
+    expect(out.report.ok).toBe(true)
+    expect(out.module.spec).toEqual(good.spec)
+    expect(out.module.locales).toEqual(good.locales)
+    expect(out.module.review).toEqual({ ...good.review, validation: out.record })
+    expect(out.module.review?.validation?.checks.order).toBe('pass')
+  })
+
+  it('the model never sees an order issue and cannot be asked to fix one: with another defect too, it is shown only the other defect', async () => {
+    const both = plant(plant(good, 'wrong-order'), 'missing-point')
+    const { llm, requests } = scripted([op({ op: 'restore_point', point_id: 'isolatorHandle' })])
+    const out = await validateWithRetry(both, { llm, sopText })
+    expect(out.status).toBe('repaired')
+    expect(requests).toHaveLength(1)
+    const shown = JSON.parse(requests[0].user)
+    expect(shown.issues.map((i: { check: string }) => i.check)).not.toContain('order')
+    expect(shown.module.steps.map((s: { id: string }) => s.id)).toEqual(['s1', 's3', 's4', 's5', 's7', 's12', 's13']) // already in SOP order when the model looks
+    expect(out.record.codeRepairs).toHaveLength(1)
+    expect(out.module.spec).toEqual(good.spec)
+  })
+
+  it('a model that "fixes" a failure by flagging a step is not trusted: the step goes, the status is needs_human', async () => {
+    // The Phase 4 live run did this to the wrong-order defect (flag_step s7). Order is now fixed by code
+    // before the model is asked, so here the failure is a dangling rule: dropping s7 would make it validate.
+    const { llm, requests } = scripted([op({ op: 'flag_step', step_id: 's7', reason: 'the room cannot test before isolating' })])
+    const out = await validateWithRetry(plant(good, 'dangling-rule'), { llm, sopText })
+    expect(requests).toHaveLength(1) // the loop stops at once
     expect(out.status).toBe('needs_human')
-    expect(requests).toHaveLength(2)
-    expect(out.record.remainingIssues.map((i) => i.check)).toEqual(['order'])
-    expect(out.module.review?.validation?.checks.order).toBe('fail')
+    expect(out.report.ok).toBe(true) // the module itself would validate...
+    expect(out.module.spec.procedure.steps.map((s) => s.id)).not.toContain('s7') // ...the step was removed...
+    expect(out.module.review?.flagForManualAuthoring.some((f) => f.irStepId === 's7')).toBe(true) // ...and listed for a person
+    expect(out.record.needsHumanBecause).toEqual([expect.stringContaining('flag_step (step s7): step "s7" was removed from the module')])
+    expect(out.record.repairs).toEqual([expect.objectContaining({ op: 'flag_step', applied: true })])
+  })
+
+  it('any repair that removes a compiled step ends needs_human, even in a reply that also contains a good fix', async () => {
+    const { llm, requests } = scripted([
+      op({ op: 'remove_rule_ref', step_id: 's7', rule_id: 'no-lock-work' }),
+      op({ op: 'flag_step', step_id: 's13', reason: 'drop it' }),
+    ])
+    const out = await validateWithRetry(plant(good, 'dangling-rule'), { llm, sopText })
+    expect(requests).toHaveLength(1)
+    expect(out.status).toBe('needs_human')
+    expect(out.module.spec.procedure.steps.map((s) => s.id)).not.toContain('s13')
+  })
+
+  it('a clean module needs no code repair and no model: status valid, no codeRepairs key (the committed review.json stays as it is)', async () => {
+    const out = await validateWithRetry(good, { llm: noModel, sopText })
+    expect(out.status).toBe('valid')
+    expect('codeRepairs' in out.record).toBe(false)
   })
 
   it('a repair that deletes a rule ends needs_human even though deleting it would make the module validate', async () => {
@@ -326,6 +375,14 @@ describe('repair operations bring back only what the room has', () => {
     expect(validateModule(m, { sopText }).ok).toBe(true)
   })
 
+  it('flag_step is carried out but always marked as needing a person', () => {
+    const out = applyRepair(good, [op({ op: 'flag_step', step_id: 's3', reason: 'x' })])
+    expect(out.applied).toHaveLength(1)
+    expect(out.needsPerson.map((r) => r.op.step_id)).toEqual(['s3'])
+    // a refused flag_step (unknown step) removed nothing, so it needs no person
+    expect(applyRepair(good, [op({ op: 'flag_step', step_id: 'nope' })]).needsPerson).toEqual([])
+  })
+
   it('remove_rule is never carried out: it is refused and marked as needing a person', () => {
     const out = applyRepair(good, [op({ op: 'remove_rule', rule_id: 'live-work' }), op({ op: 'remove_rule', rule_id: 'no-such-rule' })])
     expect(out.applied).toEqual([])
@@ -361,5 +418,52 @@ describe('repair operations bring back only what the room has', () => {
     for (const l of ['en', 'te', 'hi'] as const) delete missing.locales[l]['mod.gen-osha-appa.point.notice']
     const out = applyRepair(missing, [op({ op: 'restore_point', point_id: 'notice' })])
     expect(out.module).toEqual(good)
+  })
+})
+
+describe('reorderToSopOrder (code, no model)', () => {
+  it('puts steps in the SOP order, renumbers the titles in all three languages, and loses nothing', () => {
+    const out = reorderToSopOrder(plant(good, 'wrong-order'))
+    expect(out.moved).toBe(true)
+    expect(out.module.spec.procedure.steps.map((s) => s.id)).toEqual(['s1', 's3', 's4', 's5', 's7', 's12', 's13'])
+    expect(out.module).toEqual(good)
+  })
+
+  it('renumbers: a module whose titles were numbered in its (wrong) order gets numbers that match the new order', () => {
+    const m = structuredClone(good)
+    const steps = m.spec.procedure.steps
+    ;[steps[1], steps[2]] = [steps[2], steps[1]] // s4 before s3
+    for (const l of ['en', 'te', 'hi'] as const) {
+      m.locales[l]['mod.gen-osha-appa.step.s4.title'] = m.locales[l]['mod.gen-osha-appa.step.s4.title'].replace(/^\d+\./, '2.')
+      m.locales[l]['mod.gen-osha-appa.step.s3.title'] = m.locales[l]['mod.gen-osha-appa.step.s3.title'].replace(/^\d+\./, '3.')
+    }
+    const out = reorderToSopOrder(m)
+    for (const l of ['en', 'te', 'hi'] as const) {
+      expect(out.module.locales[l]['mod.gen-osha-appa.step.s3.title']).toMatch(/^2\. /)
+      expect(out.module.locales[l]['mod.gen-osha-appa.step.s4.title']).toMatch(/^3\. /)
+    }
+  })
+
+  it('a module already in order is returned unchanged, and the input is never mutated', () => {
+    const before = structuredClone(good)
+    const out = reorderToSopOrder(good)
+    expect(out.moved).toBe(false)
+    expect(out.module).toEqual(good)
+    expect(good).toEqual(before)
+    const planted = plant(good, 'wrong-order')
+    const copy = structuredClone(planted)
+    reorderToSopOrder(planted)
+    expect(planted).toEqual(copy)
+  })
+
+  it('a step review.json does not list keeps its slot; with no review.json nothing moves', () => {
+    const m = plant(good, 'wrong-order') // s1 s3 s7 s4 s5 s12 s13
+    m.review!.steps = m.review!.steps.filter((s) => s.irStepId !== 's5')
+    // s5 stays in slot 4; the listed steps are sorted among the other slots
+    expect(reorderToSopOrder(m).module.spec.procedure.steps.map((s) => s.id)).toEqual(['s1', 's3', 's4', 's7', 's5', 's12', 's13'])
+    const none = { ...plant(good, 'wrong-order'), review: undefined }
+    const out = reorderToSopOrder(none)
+    expect(out.moved).toBe(false)
+    expect(out.module.spec.procedure.steps.map((s) => s.id)).toEqual(['s1', 's3', 's7', 's4', 's5', 's12', 's13'])
   })
 })

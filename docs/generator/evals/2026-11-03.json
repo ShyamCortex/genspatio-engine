@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "date": "2026-11-03",
   "mode": "live",
-  "recordedAt": "2026-11-03T04:52:25.487Z",
+  "recordedAt": "2026-11-03T23:22:25.482Z",
   "models": {
     "requested": [
       "anthropic/claude-sonnet-5.5"
@@ -26,22 +26,26 @@
         "ok": true,
         "issues": [],
         "steps": 13,
-        "recall": 1,
-        "precision": 1,
-        "f1": 1,
+        "recall": 0.9230769230769231,
+        "precision": 0.9230769230769231,
+        "f1": 0.9230769230769231,
         "orderAgreement": 1,
-        "matched": 13,
+        "matched": 12,
         "goldSteps": 13,
-        "missed": [],
-        "extra": [],
+        "missed": [
+          "s6"
+        ],
+        "extra": [
+          "s6"
+        ],
         "quoteErrors": 0,
         "quotesChecked": 21,
         "spend": {
           "calls": 1,
           "promptTokens": 4192,
-          "completionTokens": 4279,
-          "costUsd": 0.051174,
-          "latencyMs": 25979
+          "completionTokens": 3963,
+          "costUsd": 0.048014,
+          "latencyMs": 22175
         }
       },
       "compile": {
@@ -53,10 +57,10 @@
         "placedBySearch": 0,
         "spend": {
           "calls": 4,
-          "promptTokens": 8155,
-          "completionTokens": 5344,
-          "costUsd": 0.06975,
-          "latencyMs": 35739
+          "promptTokens": 8066,
+          "completionTokens": 5044,
+          "costUsd": 0.066572,
+          "latencyMs": 30358
         }
       },
       "validation": {
@@ -72,6 +76,7 @@
           "perfect-run": "pass",
           "wrong-clicks": "pass"
         },
+        "codeRepairs": [],
         "remainingIssues": [],
         "spend": {
           "calls": 0,
@@ -84,10 +89,10 @@
       "outcome": "valid",
       "total": {
         "calls": 5,
-        "promptTokens": 12347,
-        "completionTokens": 9623,
-        "costUsd": 0.120924,
-        "latencyMs": 61718
+        "promptTokens": 12258,
+        "completionTokens": 9007,
+        "costUsd": 0.114586,
+        "latencyMs": 52533
       }
     }
   ],
@@ -105,6 +110,7 @@
       ],
       "status": "repaired",
       "retries": 1,
+      "codeRepairs": [],
       "ops": [
         {
           "op": "restore_point",
@@ -116,9 +122,9 @@
       "spend": {
         "calls": 1,
         "promptTokens": 3832,
-        "completionTokens": 111,
-        "costUsd": 0.008774,
-        "latencyMs": 2661
+        "completionTokens": 112,
+        "costUsd": 0.008784,
+        "latencyMs": 2043
       }
     },
     {
@@ -130,6 +136,7 @@
       ],
       "status": "repaired",
       "retries": 1,
+      "codeRepairs": [],
       "ops": [
         {
           "op": "restore_action",
@@ -141,9 +148,9 @@
       "spend": {
         "calls": 1,
         "promptTokens": 3912,
-        "completionTokens": 128,
-        "costUsd": 0.009104,
-        "latencyMs": 2563
+        "completionTokens": 127,
+        "costUsd": 0.009094,
+        "latencyMs": 1919
       }
     },
     {
@@ -154,6 +161,7 @@
       ],
       "status": "repaired",
       "retries": 1,
+      "codeRepairs": [],
       "ops": [
         {
           "op": "remove_rule_ref",
@@ -167,7 +175,7 @@
         "promptTokens": 3733,
         "completionTokens": 123,
         "costUsd": 0.008696,
-        "latencyMs": 2617
+        "latencyMs": 2095
       }
     },
     {
@@ -178,6 +186,7 @@
       ],
       "status": "needs_human",
       "retries": 2,
+      "codeRepairs": [],
       "ops": [
         {
           "op": "restore_action",
@@ -189,9 +198,9 @@
       "spend": {
         "calls": 2,
         "promptTokens": 9929,
-        "completionTokens": 2157,
-        "costUsd": 0.041428,
-        "latencyMs": 23584
+        "completionTokens": 2066,
+        "costUsd": 0.040518,
+        "latencyMs": 20521
       }
     },
     {
@@ -201,21 +210,18 @@
         "order"
       ],
       "status": "repaired",
-      "retries": 1,
-      "ops": [
-        {
-          "op": "flag_step",
-          "target": "step s7",
-          "applied": true
-        }
+      "retries": 0,
+      "codeRepairs": [
+        "reorder_steps: s1, s3, s7, s4, s5, s12, s13 -> s1, s3, s4, s5, s7, s12, s13"
       ],
+      "ops": [],
       "needsHumanBecause": [],
       "spend": {
-        "calls": 1,
-        "promptTokens": 3732,
-        "completionTokens": 323,
-        "costUsd": 0.010694,
-        "latencyMs": 4486
+        "calls": 0,
+        "promptTokens": 0,
+        "completionTokens": 0,
+        "costUsd": 0,
+        "latencyMs": 0
       }
     }
   ],
@@ -231,11 +237,11 @@
     "plantedTotal": 5,
     "plantedEndedNeedsHuman": 1,
     "total": {
-      "calls": 11,
-      "promptTokens": 37485,
-      "completionTokens": 12465,
-      "costUsd": 0.19962,
-      "latencyMs": 97629
+      "calls": 10,
+      "promptTokens": 33664,
+      "completionTokens": 11435,
+      "costUsd": 0.181678,
+      "latencyMs": 79111
     }
   }
 }

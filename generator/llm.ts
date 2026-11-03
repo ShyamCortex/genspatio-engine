@@ -16,10 +16,13 @@
  * validate the reply against their full Zod schema afterwards, so a provider
  * that "guarantees" the shape is trusted for nothing.
  *
- * Secrets: the key comes from `OPENROUTER_API_KEY`, in `.env` (git-ignored),
- * read with `process.loadEnvFile`. It is only ever placed in the Authorization
- * header. Error messages are scrubbed of it, and it is never logged or returned.
+ * Secrets: the key comes from `OPENROUTER_API_KEY`. The process environment
+ * wins (a cloud session sets it there and has no `.env`); `.env` (git-ignored)
+ * is read, with `process.loadEnvFile`, only when the variable is not set AND the
+ * file exists. The key is only ever placed in the Authorization header. Error
+ * messages are scrubbed of it, and it is never logged or returned.
  */
+import { existsSync } from 'node:fs'
 import { z } from 'zod'
 
 /** OpenRouter's id for Claude Sonnet 5.5. Checked against GET /api/v1/models on 3 Nov 2026:
@@ -168,18 +171,25 @@ export function createLlm(opts: LlmOptions): LlmFn {
   }
 }
 
-/** Reads the key from the environment (loading `.env` if needed) without ever echoing it. */
-export function readApiKey(): string {
-  if (!process.env[API_KEY_VAR]) {
+/**
+ * Reads the key without ever echoing it. Order: (1) `OPENROUTER_API_KEY` in the
+ * process environment; (2) only if that is unset or empty and `envFile` exists,
+ * the key in that file. A missing `.env` is normal (a cloud session has none) and
+ * is not an error; a `.env` that exists but cannot be read is, and the message
+ * does not repeat anything from the file.
+ */
+export function readApiKey(envFile = '.env'): string {
+  if (process.env[API_KEY_VAR] === '') delete process.env[API_KEY_VAR] // loadEnvFile never overrides a variable that is set, even to ''
+  if (!process.env[API_KEY_VAR] && existsSync(envFile)) {
     try {
-      process.loadEnvFile('.env')
+      process.loadEnvFile(envFile)
     } catch {
-      // no .env file; the check below reports the real problem
+      throw new LlmError(`${envFile} exists but could not be read; check that it is a plain KEY=value file.`)
     }
   }
   const key = process.env[API_KEY_VAR]
   if (!key) {
-    throw new LlmError(`${API_KEY_VAR} is not set. Add it to .env (git-ignored); see .env.example.`)
+    throw new LlmError(`${API_KEY_VAR} is not set. Set it in the environment, or add it to .env (git-ignored); see .env.example.`)
   }
   return key
 }

@@ -1,0 +1,29 @@
+# OSHA 29 CFR 1910.146(d) — Permit-required confined space program, entry-procedure items only (held-out SOP C) (public domain, US federal regulation)
+# Source: https://www.ecfr.gov/api/versioner/v1/full/2026-11-02/title-29.xml?part=1910&section=1910.146
+#         (eCFR, current to 2026-11-02; readable at https://www.ecfr.gov/current/title-29/section-1910.146)
+# Fetched: 2026-11-03. Converted to plain text: tags stripped, wording unchanged, one paragraph per line,
+#          whitespace collapsed. No heading, title or word added. Notes inside the scope are kept.
+# Scope (owner asked: "scope C to its entry-procedure items"; the choice of items is the assistant's, see below):
+# the opening sentence of paragraph (d), then (d)(3) (means, procedures and practices for safe entry,
+# items (i)-(vi)) and (d)(5) (evaluate conditions when entry operations are conducted, items (i)-(vi),
+# and the Note). LEFT OUT of § 1910.146(d): (1) unauthorized entry, (2) hazard evaluation, (4) equipment
+# to provide, (6)-(8) attendants and roles, (9) rescue, (10) permit system, (11) multi-employer entry,
+# (12) concluding entry, (13)-(14) program review.
+# HELD OUT: the model has NOT been run on this file. Do not run it until its gold IR is written by hand
+#          (see GOLD-RULES.md). Lines starting with "# " are not part of the SOP.
+(d) Permit-required confined space program (permit space program). Under the permit space program required by paragraph (c)(4) of this section, the employer shall:
+(3) Develop and implement the means, procedures, and practices necessary for safe permit space entry operations, including, but not limited to, the following:
+(i) Specifying acceptable entry conditions;
+(ii) Providing each authorized entrant or that employee's authorized representative with the opportunity to observe any monitoring or testing of permit spaces;
+(iii) Isolating the permit space;
+(iv) Purging, inerting, flushing, or ventilating the permit space as necessary to eliminate or control atmospheric hazards;
+(v) Providing pedestrian, vehicle, or other barriers as necessary to protect entrants from external hazards; and
+(vi) Verifying that conditions in the permit space are acceptable for entry throughout the duration of an authorized entry.
+(5) Evaluate permit space conditions as follows when entry operations are conducted:
+(i) Test conditions in the permit space to determine if acceptable entry conditions exist before entry is authorized to begin, except that, if isolation of the space is infeasible because the space is large or is part of a continuous system (such as a sewer), pre-entry testing shall be performed to the extent feasible before entry is authorized and, if entry is authorized, entry conditions shall be continuously monitored in the areas where authorized entrants are working;
+(ii) Test or monitor the permit space as necessary to determine if acceptable entry conditions are being maintained during the course of entry operations; and
+(iii) When testing for atmospheric hazards, test first for oxygen, then for combustible gases and vapors, and then for toxic gases and vapors.
+(iv) Provide each authorized entrant or that employee's authorized representative an opportunity to observe the pre-entry and any subsequent testing or monitoring of permit spaces;
+(v) Reevaluate the permit space in the presence of any authorized entrant or that employee's authorized representative who requests that the employer conduct such reevaluation because the entrant or representative has reason to believe that the evaluation of that space may not have been adequate;
+(vi) Immediately provide each authorized entrant or that employee's authorized representative with the results of any testing conducted in accord with paragraph (d) of this section.
+Note: Atmospheric testing conducted in accordance with appendix B to § 1910.146 would be considered as satisfying the requirements of this paragraph. For permit space operations in sewers, atmospheric testing conducted in accordance with appendix B, as supplemented by appendix E to § 1910.146, would be considered as satisfying the requirements of this paragraph.

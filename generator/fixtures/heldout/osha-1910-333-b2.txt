@@ -1,0 +1,37 @@
+# OSHA 29 CFR 1910.333(b)(2) — Lockout and tagging (held-out SOP A) (public domain, US federal regulation)
+# Source: https://www.ecfr.gov/api/versioner/v1/full/2026-11-02/title-29.xml?part=1910&section=1910.333
+#         (eCFR, current to 2026-11-02; readable at https://www.ecfr.gov/current/title-29/section-1910.333)
+# Fetched: 2026-11-03. Converted to plain text: tags stripped, wording unchanged, one paragraph per line,
+#          whitespace collapsed. No heading, title or word added. Notes inside the scope are kept.
+# Scope: paragraph (b)(2) of § 1910.333 (Selection and use of work practices), from its opening
+# sentence through (b)(2)(v)(D), including the two Notes inside it. Nothing else of § 1910.333.
+# HELD OUT: the model has NOT been run on this file. Do not run it until its gold IR is written by hand
+#          (see GOLD-RULES.md). Lines starting with "# " are not part of the SOP.
+(2) Lockout and tagging. While any employee is exposed to contact with parts of fixed electric equipment or circuits which have been deenergized, the circuits energizing the parts shall be locked out or tagged or both in accordance with the requirements of this paragraph. The requirements shall be followed in the order in which they are presented (i.e., paragraph (b)(2)(i) first, then paragraph (b)(2)(ii), etc.).
+Note 1: As used in this section, fixed equipment refers to equipment fastened in place or connected by permanent wiring methods.
+Note 2: Lockout and tagging procedures that comply with paragraphs (c) through (f) of § 1910.147 will also be deemed to comply with paragraph (b)(2) of this section provided that: (1) The procedures address the electrical safety hazards covered by this Subpart; and (2) The procedures also incorporate the requirements of paragraphs (b)(2)(iii)(D) and (b)(2)(iv)(B) of this section.
+(i) Procedures. The employer shall maintain a written copy of the procedures outlined in paragraph (b)(2) and shall make it available for inspection by employees and by the Assistant Secretary of Labor and his or her authorized representatives.
+Note: The written procedures may be in the form of a copy of paragraph (b) of this section.
+(ii) Deenergizing equipment. (A) Safe procedures for deenergizing circuits and equipment shall be determined before circuits or equipment are deenergized.
+(B) The circuits and equipment to be worked on shall be disconnected from all electric energy sources. Control circuit devices, such as push buttons, selector switches, and interlocks, may not be used as the sole means for deenergizing circuits or equipment. Interlocks for electric equipment may not be used as a substitute for lockout and tagging procedures.
+(C) Stored electric energy which might endanger personnel shall be released. Capacitors shall be discharged and high capacitance elements shall be short-circuited and grounded, if the stored electric energy might endanger personnel.
+Note: If the capacitors or associated equipment are handled in meeting this requirement, they shall be treated as energized.
+(D) Stored non-electrical energy in devices that could reenergize electric circuit parts shall be blocked or relieved to the extent that the circuit parts could not be accidentally energized by the device.
+(iii) Application of locks and tags. (A) A lock and a tag shall be placed on each disconnecting means used to deenergize circuits and equipment on which work is to be performed, except as provided in paragraphs (b)(2)(iii)(C) and (b)(2)(iii)(E) of this section. The lock shall be attached so as to prevent persons from operating the disconnecting means unless they resort to undue force or the use of tools.
+(B) Each tag shall contain a statement prohibiting unauthorized operation of the disconnecting means and removal of the tag.
+(C) If a lock cannot be applied, or if the employer can demonstrate that tagging procedures will provide a level of safety equivalent to that obtained by the use of a lock, a tag may be used without a lock.
+(D) A tag used without a lock, as permitted by paragraph (b)(2)(iii)(C) of this section, shall be supplemented by at least one additional safety measure that provides a level of safety equivalent to that obtained by the use of a lock. Examples of additional safety measures include the removal of an isolating circuit element, blocking of a controlling switch, or opening of an extra disconnecting device.
+(E) A lock may be placed without a tag only under the following conditions:
+(1) Only one circuit or piece of equipment is deenergized, and
+(2) The lockout period does not extend beyond the work shift, and
+(3) Employees exposed to the hazards associated with reenergizing the circuit or equipment are familiar with this procedure.
+(iv) Verification of deenergized condition. The requirements of this paragraph shall be met before any circuits or equipment can be considered and worked as deenergized.
+(A) A qualified person shall operate the equipment operating controls or otherwise verify that the equipment cannot be restarted.
+(B) A qualified person shall use test equipment to test the circuit elements and electrical parts of equipment to which employees will be exposed and shall verify that the circuit elements and equipment parts are deenergized. The test shall also determine if any energized condition exists as a result of inadvertently induced voltage or unrelated voltage backfeed even though specific parts of the circuit have been deenergized and presumed to be safe. If the circuit to be tested is over 600 volts, nominal, the test equipment shall be checked for proper operation immediately before and immediately after this test.
+(v) Reenergizing equipment. These requirements shall be met, in the order given, before circuits or equipment are reenergized, even temporarily.
+(A) A qualified person shall conduct tests and visual inspections, as necessary, to verify that all tools, electrical jumpers, shorts, grounds, and other such devices have been removed, so that the circuits and equipment can be safely energized.
+(B) Employees exposed to the hazards associated with reenergizing the circuit or equipment shall be warned to stay clear of circuits and equipment.
+(C) Each lock and tag shall be removed by the employee who applied it or under his or her direct supervision. However, if this employee is absent from the workplace, then the lock or tag may be removed by a qualified person designated to perform this task provided that:
+(1) The employer ensures that the employee who applied the lock or tag is not available at the workplace, and
+(2) The employer ensures that the employee is aware that the lock or tag has been removed before he or she resumes work at that workplace.
+(D) There shall be a visual determination that all employees are clear of the circuits and equipment.

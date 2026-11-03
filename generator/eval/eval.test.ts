@@ -204,9 +204,11 @@ describe('runPlanted: every planted defect is caught', () => {
     const entries: Entry[] = []
     const r = await runPlanted(good, 'wrong-order', { sopText, llm: noOps(entries), entries })
     expect(r.caughtBy).toEqual(['order'])
-    expect(r.status).toBe('needs_human')
-    expect(r.retries).toBe(2)
-    expect(r.spend.calls).toBe(2)
+    expect(r.status).toBe('repaired') // fixed by code, never by the model
+    expect(r.retries).toBe(0)
+    expect(r.spend.calls).toBe(0)
+    expect(r.codeRepairs).toEqual(['reorder_steps: s1, s3, s7, s4, s5, s12, s13 -> s1, s3, s4, s5, s7, s12, s13'])
+    expect(r.ops).toEqual([])
   })
 
   it('a model that asks to delete a rule is sent to a person after one call', async () => {

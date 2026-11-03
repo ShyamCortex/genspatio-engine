@@ -1,0 +1,41 @@
+{
+  "about": "How a trainee touches things. Written from src/engine/types/module.ts and a search of src/ for who reads each field. Checked by catalog.test.ts: every kind and mode a real module uses is listed, and every entry marked as used is used. Entries under declaredNotUsed exist in the types but no module uses them.",
+  "pointKinds": {
+    "note": "InteractionPoint.kind. No code under src/ reads a point's kind (the interaction, scene, nav and ui folders were searched; only the Zod schema checks it), so today it is a label. Behaviour comes from the point's effect, enabledWhen, visibleWhen and the procedure's expected actions.",
+    "used": [
+      { "id": "button" },
+      { "id": "lever" },
+      { "id": "terminal" },
+      { "id": "target", "note": "Fire also uses it for the five station-arrival points (atBench, atRack, atAttack, atExit, atFarSide). Those are dispatched by navigation and never drawn as hotspots." },
+      { "id": "pickup", "note": "Pair it with `carries`: the tool id the trainee holds afterwards. scene/Stage.tsx reads `carries` to find the point a carried item came from." }
+    ]
+  },
+  "toolUseModes": {
+    "note": "ToolConfig.useMode. Nothing under src/ reads it except the type and the Zod schema (schema.ts), so it is metadata. The sweep an extinguisher performs comes from the action's ContinuousSpec (mode 'sweep'), not from the tool. ToolConfig.params is module-defined and passed through untouched; Fire uses bodyColor, bandColor and classes.",
+    "used": [
+      { "id": "sweep", "usedBy": "fire-response: water, foam, co2, powder" }
+    ],
+    "declaredNotUsed": [
+      { "id": "instant", "status": "declared in ToolConfig; no module uses it" },
+      { "id": "aim", "status": "declared in ToolConfig; no module uses it" },
+      { "id": "probe", "status": "declared in ToolConfig; no module uses it. Whether the UI supports it: UNKNOWN (no code path found)." }
+    ]
+  },
+  "continuousModes": {
+    "note": "ContinuousSpec.mode on an expected action. Raw clicks cannot complete one; only tick can (procedure.ts), driven by `engaged` for hold and `sweepDelta` for sweep. Progress 0..1 is mirrored into the world under `progressKey`, a key the module names. targetPointId and targetRadius tell the interaction layer where correct input must be directed.",
+    "used": [
+      {
+        "id": "hold",
+        "params": ["durationMs", "decayPerSecond", "progressKey", "targetPointId", "targetRadius"],
+        "defaults": { "durationMs": 3000 },
+        "usedBy": "fire-response a-aim: durationMs 2000, decayPerSecond 0.4, target aimBase, radius 0.5"
+      },
+      {
+        "id": "sweep",
+        "params": ["sweeps", "decayPerSecond", "progressKey", "targetPointId", "targetRadius"],
+        "defaults": { "sweeps": 3 },
+        "usedBy": "fire-response a-sweep: sweeps 3, target sweepArc, radius 0.6"
+      }
+    ]
+  }
+}

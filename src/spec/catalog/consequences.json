@@ -1,0 +1,43 @@
+{
+  "about": "What happens when a rule fires. Written from ViolationRule in src/engine/types/module.ts, handleOutcomes in state/sessionStore.ts, scene/ConsequenceFX.tsx and ui/ConsequenceOverlay.tsx. Checked by catalog.test.ts: every consequence, severity, trigger and consequence-severity pair that LOTO and Fire use is listed, and every listed entry is used.",
+  "defaultConsequence": "warning",
+  "defaultConsequenceNote": "ViolationRule.consequence is optional. sessionStore.ts uses `rule.consequence ?? 'warning'`, so a rule without one shows as a warning. Fire's out-of-order and no-alarm-first rules rely on this.",
+  "consequences": [
+    {
+      "id": "arcFlash",
+      "inScene": "A flash at the point that caused it: it grows for 0.9 s while smoke rises from it and thins over 2.2 s (ConsequenceFX).",
+      "overlay": "A full-screen flash element for 640 ms, then the modal card; plays the 'arc' sound.",
+      "sound": "'alarm' tone, unless the module's audio.events.onRule defines a sound for that rule."
+    },
+    {
+      "id": "alarm",
+      "inScene": "The room pulses red from the point that caused it; the light fades out over 2.6 s (ConsequenceFX).",
+      "overlay": "The modal card.",
+      "sound": "'alarm' tone, unless the module's audio.events.onRule defines a sound for that rule."
+    },
+    {
+      "id": "warning",
+      "inScene": "Nothing. ConsequenceFX ignores every effect except arcFlash and alarm.",
+      "overlay": "The modal card.",
+      "sound": "'error' tone, unless the module's audio.events.onRule defines a sound for that rule."
+    }
+  ],
+  "severities": [
+    { "id": "fail", "meaning": "Ends the attempt when ScoringConfig.failEndsAttempt is true (a failed attempt prints partial credit or zero per failedAttemptScore)." },
+    { "id": "deduct", "meaning": "Marks are deducted. The amount is the rule's own penalty, else ScoringConfig.penaltyBySeverity.deduct." },
+    { "id": "warn", "meaning": "Shown as a warning card. The mark penalty is the rule's own, else ScoringConfig.penaltyBySeverity.warn (LOTO 2, Fire 0)." }
+  ],
+  "cardKicker": "The card's heading reads 'fail' when the violation ended the attempt, 'warn' when the severity is warn (the card is styled as a warning), otherwise 'deduct'.",
+  "triggers": [
+    { "id": "action", "meaning": "Evaluated when the trainee clicks something unexpected. The first matching rule in config order fires." },
+    { "id": "stepEnter", "meaning": "Evaluated when a step becomes active (a deferred consequence). The step lists its rules in onEnterRuleIds." },
+    { "id": "hazard", "meaning": "Fired by a hazard threshold crossing (HazardThreshold.ruleId). `when` is not consulted; the crossing is the condition. Under the Learn policy thresholds still apply their effect but fire no rule." }
+  ],
+  "combinations": [
+    { "consequence": "arcFlash", "severity": "fail" },
+    { "consequence": "alarm", "severity": "fail" },
+    { "consequence": "alarm", "severity": "warn" },
+    { "consequence": "warning", "severity": "warn" },
+    { "consequence": "warning", "severity": "deduct" }
+  ]
+}

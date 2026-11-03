@@ -13,7 +13,7 @@ Target: about 47 focused hours, done by **12 Nov 2026**. Based on `docs/generato
 | 0c Catalogs | **done 3 Nov** | `phase-0c-catalogs` | merged as PR #4 (`9291b1f`) | 622/622 tests (was 608); typecheck clean. See "0c findings" |
 | 0d Real numbers | not started | — | — | your measurements |
 | 1 Extract | **done 3 Nov** | `phase-1-extract` | merged as PR #5 (`7838c79`) | 681/681 tests (was 622); typecheck clean; CI green on `main`; live OSHA run OK (all quotes found, 12/13 steps vs DRAFT gold, $0.0476); gold + threshold still need owner review. See "D5" and "1 findings" |
-| 2 Compile | **done 3 Nov** | `phase-2-compile` | this PR | 723/723 tests (was 681); typecheck clean; live OSHA compile OK ($0.0667, 4 calls), module `gen-osha-appa` plays end to end: 7 of 13 steps compiled, 6 flagged for a human. `@types/node` added, `node-shim.d.ts` removed. See "2 findings" |
+| 2 Compile | **done 3 Nov** | `phase-2-compile` | merged as PR #6 (`c3600ff`) | 723/723 tests (was 681); typecheck clean; CI green (PR and `main`); live OSHA compile OK ($0.0667, 4 calls), module `gen-osha-appa` plays end to end: 7 of 13 steps compiled, 6 flagged for a human. `@types/node` added, `node-shim.d.ts` removed. See "2 findings" |
 | 3 Validate + retry | not started | `phase-3-validate` | — | never cut |
 | 4 Evals | not started | `phase-4-evals` | — | never cut |
 | 5 Review + polish | not started | `phase-5-polish` | — | |

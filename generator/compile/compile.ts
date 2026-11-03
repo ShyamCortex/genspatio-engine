@@ -34,6 +34,7 @@ import { MOVES, moveAssetIds, moveById } from './moves'
 import { applySuggestions, planByRules } from './plan'
 import type { FlaggedStep } from './plan'
 import { buildSpec } from './spec'
+import type { ValidationRecord } from '../validate/retry'
 
 export { CompileError, COMPILE_PROMPT_VERSION }
 export type { CallRecord }
@@ -65,6 +66,8 @@ export interface Review {
   translations: Record<DraftLocale, { status: 'draft'; generatedKeys: string[]; note: string }>
   notGenerated: string[]
   model: { requested: string; calls: { name: string; promptTokens: number | null; completionTokens: number | null; costUsd: number | null }[] }
+  /** Set by Validate (validate/retry.ts): how the module passed, and what a model repaired. */
+  validation?: ValidationRecord
 }
 
 export interface CompileResult {

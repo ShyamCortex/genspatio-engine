@@ -14,7 +14,7 @@ Target: about 47 focused hours, done by **12 Nov 2026**. Based on `docs/generato
 | 0d Real numbers | not started | — | — | your measurements |
 | 1 Extract | **done 3 Nov** | `phase-1-extract` | merged as PR #5 (`7838c79`) | 681/681 tests (was 622); typecheck clean; CI green on `main`; live OSHA run OK (all quotes found, 12/13 steps vs DRAFT gold, $0.0476); gold + threshold still need owner review. See "D5" and "1 findings" |
 | 2 Compile | **done 3 Nov** | `phase-2-compile` | merged as PR #6 (`c3600ff`) | 723/723 tests (was 681); typecheck clean; CI green (PR and `main`); live OSHA compile OK ($0.0667, 4 calls), module `gen-osha-appa` plays end to end: 7 of 13 steps compiled, 6 flagged for a human. `@types/node` added, `node-shim.d.ts` removed. See "2 findings" |
-| 3 Validate + retry | not started | `phase-3-validate` | — | never cut |
+| 3 Validate + retry | **done 3 Nov** | `phase-3-validate` | see PR | 745/745 tests (was 723); typecheck clean; seven checks incl. the 0b perfect trainee; live demo: planted unreachable step repaired on the first retry ($0.009014, 1 call), back to exactly the committed spec. Validation does NOT catch a physically unsafe order (verify before isolate passes). See "3 findings" |
 | 4 Evals | not started | `phase-4-evals` | — | never cut |
 | 5 Review + polish | not started | `phase-5-polish` | — | |
 
@@ -345,6 +345,62 @@ Hours are my estimates for focused work with Claude Code, not guarantees.
 - Errors (as structured text) go back to the LLM for up to 2 retries, then `needs_human`.
 - Planted-error tests: missing point, unreachable step, rule referencing nothing.
 - **Done when:** a planted error is caught and fixed by retry, or flagged after 2 tries.
+
+**3 findings (3 Nov).**
+- **What was built.** `generator/validate/`: `checks.ts` (`validateModule`, seven checks, pure),
+  `repair.ts` (the five repair operations and `applyRepair`), `retry.ts` (`validateWithRetry`: at
+  most 2 model calls, then `needs_human`), `plant.ts` (four planted errors). `src/spec/perfectRun.ts`
+  gained one optional hook, `onClick(state, pointId, at)`, called before each expected click; the
+  run itself is unchanged. `text.ts` now exports `ask` so the repair call is validated the same way
+  as Compile's. CLI: `compile` now validates before writing, and `validate <module-id> <sop.txt>
+  [--plant <kind>]` checks an existing folder (no key needed unless it must repair).
+- **The seven checks.** schema (Zod; if it fails nothing else runs and nothing is retried),
+  references (specIssues, then hydration in LOTO's room and `validateModuleConfig`, en/te/hi parity,
+  a step-entry rule no step names), catalog (renderers, point kinds, review assets), quotes (every
+  review step's quote is in the SOP; every module step is in review.json), reachability (static
+  fixpoint: can each action's point ever be usable; names the world key when not), perfect-run (the
+  0b runner, which honours `enabledWhen`: must pass, 0 violations, full marks) and wrong-clicks (at
+  every moment of that run, every other usable point is clicked on a copy of the state: a rule must
+  fire, or nothing may change).
+- **The model repairs by choosing operations, never by rewriting the spec.** `restore_point`,
+  `restore_action` (only an action of the move review.json says the step came from), `remove_rule_ref`,
+  `remove_rule`, `flag_step`. Everything an operation adds is copied from the room with the room's
+  en/te/hi text. A refused operation changes nothing and its reason is sent back on the next try.
+  Every operation, applied or refused, is written to `review.json` under `validation.repairs`.
+- **Status lands in review.json.** `validation: {status: valid | repaired | needs_human, retries,
+  checks, perfectRun, repairs, remainingIssues}`. The committed `gen-osha-appa/review.json` gained
+  this block (status `valid`, 0 retries); nothing else in the folder changed. Compile's replay test
+  now runs Compile + Validate and still matches the folder byte for byte. A `needs_human` module is
+  written under `generator/runs/`, never `src/modules/` (0a: a spec that throws at import replaces
+  every module in dev).
+- **The six steps Compile flagged are not errors.** They are not in the module, so validation never
+  sees them and no retry tries to add them back.
+- **Planted errors (tests, stand-in model):** missing point (isolator handle) → references, fixed
+  by `restore_point`; unreachable step (lock step without "pick up the hasp") → reachability and
+  perfect-run, fixed by `restore_action`; dangling rule (verify step names dropped `no-lock-work`) →
+  references, fixed by `remove_rule_ref`. Each comes back to exactly the committed spec and locales.
+  silent mistake (`out-of-order` removed) → only wrong-clicks catches it (the perfect trainee never
+  makes the mistake); no operation can restore a rule, so it ends `needs_human`. Wrong answers twice
+  (an invented point, an action from another move) → `needs_human` after exactly 2 calls, refusals fed
+  back. An unusable reply counts as a try. No false alarms on the committed module or on LOTO itself.
+- **Live demo (the only one):** `validate gen-osha-appa <OSHA sop> --plant unreachable-step`,
+  prompt `repair-v1`, `anthropic/claude-sonnet-5.5` via OpenRouter (served by the same id). One call:
+  3,912 tokens in, 119 out, **$0.009014** as reported by OpenRouter, finish `stop`. The model answered
+  `restore_action s5 a-hasp-pick`, the module validated on the first retry, and the repaired spec is
+  identical to the committed one. Saved as `generator/fixtures/replies/osha-appA.sonnet-5.5.repair.json`
+  and replayed offline by `validate/replay.test.ts`. The other plants were not run live.
+- **Gap found (checked, not assumed): validation does not judge physical order.** With the verify
+  step moved before the isolate step, all seven checks pass and the perfect trainee scores 100/100,
+  because nothing in the room gates testing on the isolator being open. Validation proves a module is
+  playable and consistent, not that its order is safe. That is a good planted defect for Phase 4
+  ("contradictory order"); catching it needs an order rule (e.g. keep the room's own step order),
+  which is a design decision for the owner, not added here.
+- **Other limits.** `remove_rule` is allowed, so a model could delete a safety rule; the prompt
+  forbids it and review.json records it, but code does not stop it. Reachability over-approximates
+  (it ignores which values occur together), so "never" is a proof but "maybe" is not; the perfect run
+  covers the rest. Wrong clicks are probed under Practice/Test rules only. The plants name
+  gen-osha-appa's step ids. The `compile` CLI path with validation and `validate`'s write-back after
+  a repair were not run live (the first is covered offline by the replay test). One live sample.
 
 ### 4 — Evals (≈7 h) — never cut
 - `generator/eval/sops/`: 2 gold (OSHA Appendix A, LOTO-as-SOP), ~10 public SOPs, 5–8 planted

@@ -392,5 +392,27 @@
         "costUsd": 0.022074
       }
     ]
+  },
+  "validation": {
+    "status": "valid",
+    "retries": 0,
+    "checks": {
+      "schema": "pass",
+      "references": "pass",
+      "catalog": "pass",
+      "quotes": "pass",
+      "reachability": "pass",
+      "perfect-run": "pass",
+      "wrong-clicks": "pass"
+    },
+    "perfectRun": {
+      "status": "passed",
+      "violations": [],
+      "procedureEarned": 100,
+      "procedureMax": 100,
+      "stepsNotCompleted": []
+    },
+    "repairs": [],
+    "remainingIssues": []
   }
 }

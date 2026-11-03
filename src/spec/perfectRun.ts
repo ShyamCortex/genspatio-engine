@@ -47,6 +47,12 @@ export interface PerfectRunOptions {
   sweepsPerSecond?: number
   /** Give up after this much simulated time, ms. */
   capMs?: number
+  /**
+   * Called just before each expected click, with the state it lands on. The
+   * Generator's validator uses it to try every OTHER click a trainee could make
+   * at that moment, on a copy (the machine is pure), and see what it does.
+   */
+  onClick?: (state: ProcedureState, pointId: string, at: number) => void
 }
 
 export interface PerfectRunResult {
@@ -137,6 +143,7 @@ export function perfectRun(config: ModuleConfig, options: PerfectRunOptions = {}
       continue
     }
 
+    options.onClick?.(state, action.pointId, now)
     state = applyAction(config, state, { pointId: action.pointId, at: now }, policy).state
     dispatched.push(action.pointId)
     // The pause between one click and the next: time a real trainee takes.

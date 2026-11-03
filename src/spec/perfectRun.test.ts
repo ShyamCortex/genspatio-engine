@@ -10,6 +10,7 @@
 
 import { describe, expect, it } from 'vitest'
 import type { ModuleConfig } from '@engine/types/module'
+import { LEARN_POLICY } from '@engine/machine/procedure'
 import { flag, num } from '@engine/types/world'
 import { FIRE_BASE } from '@modules/fire-response/config/base'
 import { PT as FIRE_PT, W as FIRE_W } from '@modules/fire-response/config/ids'
@@ -64,6 +65,10 @@ describe('perfect run: LOTO from its spec', () => {
 
   it('ends in the same state as hand-written LOTO', () => {
     expect(perfectRun(LOTO_SPEC)).toEqual(perfectRun(LOTO_BASE))
+  })
+
+  it('passes clean in Learn mode too', () => {
+    expectPerfect(perfectRun(LOTO_SPEC, { policy: LEARN_POLICY }))
   })
 })
 

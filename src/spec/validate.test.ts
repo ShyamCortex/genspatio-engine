@@ -29,6 +29,7 @@ function broken(change: (c: ModuleConfig) => void): ModuleConfig {
     ...lotoModule,
     scene: { ...lotoModule.scene, objects: lotoModule.scene.objects.map((o) => ({ ...o })) },
     points: lotoModule.points.map((p) => ({ ...p })),
+    quiz: lotoModule.quiz.map((q) => ({ ...q, options: q.options.map((o) => ({ ...o })) })),
     procedure: {
       ...lotoModule.procedure,
       steps: lotoModule.procedure.steps.map((s) => ({ ...s, actions: s.actions.map((a) => ({ ...a })) })),
@@ -68,6 +69,16 @@ describe('validateModuleConfig catches', () => {
   it('a duplicate id', () => {
     const issues = validateModuleConfig(broken((c) => (c.points[1].id = c.points[0].id)))
     expect(issues).toContainEqual(expect.stringContaining('duplicate point id'))
+  })
+
+  it('a quiz question with two correct options', () => {
+    const issues = validateModuleConfig(
+      broken((c) => {
+        const wrong = c.quiz[0].options.find((o) => !o.correct)
+        if (wrong) wrong.correct = true
+      }),
+    )
+    expect(issues).toContainEqual(`quiz ${lotoModule.quiz[0].id} has 2 correct options; it needs exactly 1`)
   })
 
   it('a locale key en does not define', () => {

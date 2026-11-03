@@ -53,6 +53,10 @@ export function validateModuleConfig(config: ModuleConfig): string[] {
   unique('action', steps.flatMap((s) => s.actions.map((a) => a.id)))
   unique('rule', rules.map((r) => r.id))
   unique('quiz question', config.quiz.map((q) => q.id))
+  for (const q of config.quiz) {
+    const correct = q.options.filter((o) => o.correct).length
+    if (correct !== 1) issues.push(`quiz ${q.id} has ${correct} correct options; it needs exactly 1`)
+  }
 
   const point = (id: string, where: string) => {
     if (!pointIds.has(id)) issues.push(`${where} names point "${id}", which does not exist`)

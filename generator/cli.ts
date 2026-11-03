@@ -3,10 +3,14 @@
  *
  *   npx vite-node generator/cli.ts extract <sop.txt>
  *   npx vite-node generator/cli.ts compare <ir-or-run.json> <gold.json>
+ *   npx vite-node generator/cli.ts compile <ir-or-run.json> <module-id>
  *
  * `extract` makes ONE live model call (needs OPENROUTER_API_KEY in .env), prints
  * a summary, and saves the full run under generator/runs/ (git-ignored).
  * `compare` is offline.
+ * `compile` makes up to four live calls (search_assets only if a step is left
+ * over, write_text, translate te, translate hi), writes the module folder
+ * src/modules/<module-id>/, and saves the calls under generator/runs/.
  *
  * This is the only impure entry point: it reads the clock, the files and the
  * environment, and hands plain values to the pure modules.
@@ -18,6 +22,9 @@ import { formatIssues, ProcedureIRSchema, type ProcedureIR } from './extract/ir'
 import { formatQuoteError } from './extract/quotes'
 import { compareIR } from './eval/compareIR'
 import { LlmError, llmFromEnv } from './llm'
+import { CompileError, compileSop, COMPILE_PROMPT_VERSION } from './compile/compile'
+import type { CallRecord } from './compile/compile'
+import { renderModuleFiles, writeModuleFiles } from './compile/emit'
 
 const RUNS_DIR = 'generator/runs'
 
@@ -25,7 +32,8 @@ function usage(): never {
   console.log(
     'usage:\n' +
       '  npx vite-node generator/cli.ts extract <sop.txt>\n' +
-      '  npx vite-node generator/cli.ts compare <ir-or-run.json> <gold.json>',
+      '  npx vite-node generator/cli.ts compare <ir-or-run.json> <gold.json>\n' +
+      '  npx vite-node generator/cli.ts compile <ir-or-run.json> <module-id>',
   )
   process.exitCode = 2
   throw new Error('bad usage')
@@ -89,17 +97,59 @@ function runCompare(predictedPath: string, goldPath: string) {
   for (const [k, v] of Object.entries(c.counts)) console.log(`${k.padEnd(10)} predicted ${v.predicted}, gold ${v.gold}`)
 }
 
+function saveCompileRun(moduleId: string, irPath: string, at: string, calls: CallRecord[], ok: boolean) {
+  if (!existsSync(RUNS_DIR)) mkdirSync(RUNS_DIR, { recursive: true })
+  const path = join(RUNS_DIR, `${at.replace(/[:.]/g, '-')}-compile-${moduleId}.json`)
+  const record = { kind: 'compile-run', at, ok, moduleId, irFile: irPath, promptVersion: COMPILE_PROMPT_VERSION, calls }
+  writeFileSync(path, JSON.stringify(record, null, 2) + '\n', 'utf8')
+  return path
+}
+
+async function runCompile(irPath: string, moduleId: string) {
+  const ir = loadIR(irPath)
+  const at = new Date().toISOString()
+  let result
+  try {
+    result = await compileSop(ir, { moduleId, llm: llmFromEnv(), sopName: ir.title })
+  } catch (e) {
+    if (e instanceof CompileError && e.calls.length > 0) {
+      console.log(`saved      ${saveCompileRun(moduleId, irPath, at, e.calls, false)} (failed run, for debugging)`)
+    }
+    throw e
+  }
+  const dir = join('src/modules', moduleId)
+  const written = writeModuleFiles(dir, renderModuleFiles(result, ir.title))
+  const runPath = saveCompileRun(moduleId, irPath, at, result.calls, true)
+
+  const r = result.review
+  const cost = result.calls.map((c) => c.reply.usage.costUsd)
+  console.log(`module     ${moduleId}`)
+  console.log(`steps      ${r.summary.compiled} of ${r.summary.irSteps} compiled, ${r.summary.flagged} flagged for manual authoring`)
+  for (const s of r.steps) {
+    const what = s.status === 'compiled' ? `-> ${s.move?.id} (${s.move?.placedBy})` : `FLAGGED: ${s.flag?.reason}`
+    console.log(`  ${String(s.order).padStart(2)} ${s.verb.padEnd(12)} ${what}`)
+  }
+  console.log(`rules      ${result.spec.procedure.rules.map((x) => x.id).join(', ') || 'none'}`)
+  console.log(`dropped    ${r.rulesDropped.map((x) => x.id).join(', ') || 'none'}`)
+  console.log(`calls      ${result.calls.map((c) => c.schemaName).join(', ')}`)
+  console.log(`cost       ${cost.every((c) => c !== null) ? `$${cost.reduce((a, b) => a! + b!, 0)!.toFixed(6)}` : 'not fully reported'}`)
+  console.log(`wrote      ${written.length} files in ${dir}`)
+  console.log(`saved      ${runPath}`)
+}
+
 async function main() {
   // vite-node puts the script path at argv[1]; the arguments follow it.
   const args = process.argv.slice(2).filter((a) => a !== '--')
   const [cmd, a, b] = args
   if (cmd === 'extract' && a) return runExtract(a)
   if (cmd === 'compare' && a && b) return runCompare(a, b)
+  if (cmd === 'compile' && a && b) return runCompile(a, b)
   usage()
 }
 
 main().catch((e) => {
   if (process.exitCode === undefined || process.exitCode === 0) process.exitCode = 1
   if (e instanceof LlmError) console.error(`LLM error: ${e.message}`)
+  else if (e instanceof CompileError) console.error(`Compile error: ${e.message}`)
   else if (!(e instanceof Error && e.message === 'bad usage')) console.error(e instanceof Error ? e.message : e)
 })

@@ -12,8 +12,8 @@ Target: about 47 focused hours, done by **12 Nov 2026**. Based on `docs/generato
 | 0b Headless runner | **done 3 Nov** | `phase-0b-runner` | `195d0d9` | 606/606 tests (was 596); typecheck clean; GitHub Actions green on Node 22 (run 41508638547, 606/606). See "0b findings" |
 | 0c Catalogs | **done 3 Nov** | `phase-0c-catalogs` | merged as PR #4 (`9291b1f`) | 622/622 tests (was 608); typecheck clean. See "0c findings" |
 | 0d Real numbers | not started | — | — | your measurements |
-| 1 Extract | **done locally 3 Nov** | `phase-1-extract` | — | 681/681 tests (was 622); typecheck clean; live OSHA run OK (all quotes found, 12/13 steps vs DRAFT gold, $0.0476); CI pending; gold + threshold need owner review. See "D5" and "1 findings" |
-| 2 Compile | not started | `phase-2-compile` | — | first demo |
+| 1 Extract | **done 3 Nov** | `phase-1-extract` | merged as PR #5 (`7838c79`) | 681/681 tests (was 622); typecheck clean; CI green on `main`; live OSHA run OK (all quotes found, 12/13 steps vs DRAFT gold, $0.0476); gold + threshold still need owner review. See "D5" and "1 findings" |
+| 2 Compile | **done 3 Nov** | `phase-2-compile` | this PR | 723/723 tests (was 681); typecheck clean; live OSHA compile OK ($0.0667, 4 calls), module `gen-osha-appa` plays end to end: 7 of 13 steps compiled, 6 flagged for a human. `@types/node` added, `node-shim.d.ts` removed. See "2 findings" |
 | 3 Validate + retry | not started | `phase-3-validate` | — | never cut |
 | 4 Evals | not started | `phase-4-evals` | — | never cut |
 | 5 Review + polish | not started | `phase-5-polish` | — | |
@@ -266,6 +266,7 @@ Hours are my estimates for focused work with Claude Code, not guarantees.
 - **Gaps:** one run is one sample; model replies vary, so a second run could differ. Cost for other
   SOPs is unknown. `@types/node` is not installed, so `generator/node-shim.d.ts` types the few Node
   calls used (delete it if `@types/node` is added). The extractor has no retry (Phase 3).
+  *(Done in Phase 2: `@types/node` is installed and the shim is gone.)*
 
 ### 2 — Compile (≈8 h) → **first demo**
 - `generator/compile/compile.ts`: IR → `ModuleSpec`. Plain code does structure: one step per IR
@@ -280,6 +281,62 @@ Hours are my estimates for focused work with Claude Code, not guarantees.
   contract tests + perfect run pass for it.
 - **Risk:** contract tests (camera sweep, readability) apply to every module. Reusing LOTO's
   layout unchanged is what keeps them green.
+
+**2 findings (3 Nov).**
+- **What was built.** `generator/compile/` turns the Phase 1 IR into `src/modules/gen-osha-appa/`
+  (`spec.json`, `index.ts`, `locales/{en,te,hi}.json`, `review.json`). `moves.ts` cuts eight "moves"
+  out of `loto.spec.json` by step and action id (notifyStart, stop, isolate, lock, tag, verify,
+  unlock, notifyEnd) and holds the verb patterns. `plan.ts` places steps and flags the rest.
+  `spec.ts` assembles the spec. `text.ts` holds the three model calls. `compile.ts` is the
+  orchestrator and `emit.ts` writes the folder. `src/spec/lotoRoom.ts` is the runtime half: how any
+  generated spec borrows LOTO's room. CLI: `npx vite-node generator/cli.ts compile <ir.json> <id>`.
+- **Live run (the only one):** the saved OSHA IR through the same model, prompt `compile-v1`. Four
+  calls (search_assets, write_text, translate te, translate hi), **$0.066698** in all as reported by
+  OpenRouter, every call `stop`, first attempt, no schema keyword rejected (the `enum` of asset ids
+  was accepted). Saved as `generator/fixtures/replies/osha-appA.sonnet-5.5.compile.json`.
+- **Result: 7 of 13 steps compile, 6 are flagged.** Placed by rule: 1 notify, 3 shut down, 4
+  de-activate, 5 lock out, 7 verify isolation, 12 remove locks and re-energize, 13 notify done.
+  Flagged, each with its quote in `review.json`: 2 refer to the company procedure (reading, not
+  doing); 6 dissipate stored energy (nothing in the room holds energy; the model suggested the motor
+  and load, which no move may claim); 8 return controls to neutral and 11 verify controls in neutral
+  (the model suggested the push-button station, whose only move step 3 already uses); 9 check the
+  area for nonessential items (no asset); 10 check employees are positioned (the model suggested the
+  co-worker, whose only move step 13 already uses). **Honest reading: the module covers the SOP's
+  lockout and restore core, not its checks and its knowledge steps.** A module with those needs new
+  assets, which is a different job.
+- **The model changed nothing about which steps compile in this run.** Rules placed all 7. Its
+  suggestions only enrich the flags. The path where a suggestion does claim a step (only the four
+  single-click moves may be claimed this way, never lock, tag, test or unlock) is covered by tests
+  with a stand-in model, not by a live example.
+- **Never invented.** Every object, point, action, effect and rule is the room's own (a test compares
+  them with `loto.spec.json`). The room's two step-entry rules and `restart-while-locked` are dropped
+  because their step or point is not in the module (listed in `review.json`); `live-work` keeps only
+  the panel terminals, since the contactor point is not here. All 14 LOTO world keys are seeded.
+- **Text.** The model wrote only the module title and subtitle and a title, instruction and hint per
+  step, from the SOP's quote and the room's real click labels, and the Telugu and Hindi for those
+  keys. Point, action, rule and station text is LOTO's own, with LOTO's own Telugu and Hindi, copied.
+  Generated te/hi are marked `draft` in `review.json`; no speaker has read them. The module's step
+  numbers (1..7) are its own, not the SOP's (SOP step 12 is module step 6).
+- **Judgement calls, all written in `review.json`:** lock uses hasp then padlock because that is how
+  the room fits a lock; verify uses the tester sequence, not trying START, because the room
+  penalises START while locked; marks are 100 shared equally (the SOP gives no weights); no quiz.
+- **One existing test was changed.** `features.test.ts` required every procedural module in the
+  build to use the all-on feature defaults. A generated module turns the quiz off, so that test now
+  covers hand-written modules only (`!id.startsWith('gen-')`). Alternative not taken: have the model
+  write quiz questions, which is more invention to review.
+- **Proof.** `generator/compile/compile.test.ts` (26 tests, stand-in model) and `replay.test.ts` (3
+  tests): the saved answers recompile to exactly the committed folder, and the test fails if a
+  prompt or the planning code changes without a re-record. The contract tests now also run on
+  `gen-osha-appa` (13 more). A headless perfect trainee passes it with no violation. In the browser
+  (dev server, Practice mode): played to "Result, 7/7 steps done, nothing went wrong"; a wrong click
+  gave "Electric shock" (the room's rule); Telugu renders. Production build:
+  `dist/gen-osha-appa/index.html` 5.19 MB on this machine (a size, not a performance number).
+- **Limits.** The verb table is small and tuned on one SOP; a different SOP may be wrongly placed
+  (a false match) or flagged (a miss). Phase 3 checks the result by running it; Phase 4 measures
+  the rate. Step order is the SOP's, not checked against what the room physically allows, so an SOP
+  that locks before isolating would produce a module the perfect trainee cannot finish (Phase 3
+  catches that). One model run is one sample. The OSHA gold IR is still DRAFT, so no score from it
+  is final. The dev-time `glBlitFramebuffer` warnings in the browser pane also appear on plain LOTO.
 
 ### 3 — Validate + retry (≈6 h) — never cut
 - `generator/validate/`: Zod parse, graph checks (every step reachable, success reachable,

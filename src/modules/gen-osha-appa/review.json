@@ -1,0 +1,396 @@
+{
+  "moduleId": "gen-osha-appa",
+  "generatedFromSop": "Appendix A to § 1910.147—Typical Minimal Lockout Procedure",
+  "promptVersion": "compile-v1",
+  "summary": {
+    "irSteps": 13,
+    "compiled": 7,
+    "flagged": 6
+  },
+  "steps": [
+    {
+      "irStepId": "s1",
+      "order": 1,
+      "verb": "notify",
+      "action": "Notify all affected employees that servicing is required and the equipment will be shut down and locked out.",
+      "sourceQuote": "Notify all affected employees that servicing or maintenance is required on a machine or equipment and that the machine or equipment must be shut down and locked out to perform the servicing or maintenance.",
+      "status": "compiled",
+      "move": {
+        "id": "notifyStart",
+        "summary": "Put up the notice that the machine is going off",
+        "assets": [
+          "loto/noticeBoard"
+        ],
+        "placedBy": "rule"
+      }
+    },
+    {
+      "irStepId": "s2",
+      "order": 2,
+      "verb": "refer",
+      "action": "Refer to the company procedure to identify the type and magnitude of energy, its hazards and control methods.",
+      "sourceQuote": "The authorized employee shall refer to the company procedure to identify the type and magnitude of the energy that the machine or equipment utilizes, shall understand the hazards of the energy, and shall know the methods to control the energy.",
+      "status": "flagged",
+      "flag": {
+        "reason": "The room has no asset this step could be done on, and no pattern in the move table matches its words.",
+        "suggestedAssets": []
+      }
+    },
+    {
+      "irStepId": "s3",
+      "order": 3,
+      "verb": "shut down",
+      "action": "Shut down the operating machine using the normal stopping procedure.",
+      "sourceQuote": "If the machine or equipment is operating, shut it down by the normal stopping procedure (depress stop button, open switch, close valve, etc.).",
+      "status": "compiled",
+      "move": {
+        "id": "stop",
+        "summary": "Press STOP at the push-button station",
+        "assets": [
+          "loto/buttonStation"
+        ],
+        "placedBy": "rule"
+      }
+    },
+    {
+      "irStepId": "s4",
+      "order": 4,
+      "verb": "de-activate",
+      "action": "De-activate the energy isolating devices to isolate the machine from its energy sources.",
+      "sourceQuote": "De-activate the energy isolating device(s) so that the machine or equipment is isolated from the energy source(s).",
+      "status": "compiled",
+      "move": {
+        "id": "isolate",
+        "summary": "Turn the main isolator to OFF",
+        "assets": [
+          "loto/isolator"
+        ],
+        "placedBy": "rule"
+      }
+    },
+    {
+      "irStepId": "s5",
+      "order": 5,
+      "verb": "lock out",
+      "action": "Lock out the energy isolating devices with assigned individual locks.",
+      "sourceQuote": "Lock out the energy isolating device(s) with assigned individual lock(s).",
+      "status": "compiled",
+      "move": {
+        "id": "lock",
+        "summary": "Fit the hasp and apply the padlock to the isolator",
+        "assets": [
+          "loto/hasp",
+          "loto/isolator",
+          "loto/padlock"
+        ],
+        "placedBy": "rule"
+      }
+    },
+    {
+      "irStepId": "s6",
+      "order": 6,
+      "verb": "dissipate",
+      "action": "Dissipate or restrain stored or residual energy by grounding, repositioning, blocking, bleeding down, etc.",
+      "sourceQuote": "must be dissipated or restrained by methods such as grounding, repositioning, blocking, bleeding down, etc.",
+      "status": "flagged",
+      "flag": {
+        "reason": "Suggested assets (loto/motor, loto/load) are not used by any move that a suggestion may claim.",
+        "suggestedAssets": [
+          "loto/motor",
+          "loto/load"
+        ]
+      }
+    },
+    {
+      "irStepId": "s7",
+      "order": 7,
+      "verb": "ensure",
+      "action": "Confirm no personnel are exposed, then verify isolation of the equipment.",
+      "sourceQuote": "Ensure that the equipment is disconnected from the energy source(s) by first checking that no personnel are exposed, then verify the isolation of the equipment by operating the push button or other normal operating control(s) or by testing to make certain the equipment will not operate.",
+      "status": "compiled",
+      "move": {
+        "id": "verify",
+        "summary": "Prove the tester, test the panel terminals, prove the tester again",
+        "assets": [
+          "loto/tester",
+          "loto/provingUnit",
+          "loto/terminals"
+        ],
+        "placedBy": "rule"
+      }
+    },
+    {
+      "irStepId": "s8",
+      "order": 8,
+      "verb": "return",
+      "action": "Return operating controls to neutral or off after verifying isolation.",
+      "sourceQuote": "Return operating control(s) to neutral or “off” position after verifying the isolation of the equipment.",
+      "status": "flagged",
+      "flag": {
+        "reason": "Suggested assets (loto/buttonStation) belong to a move that step 3 (s3) already uses.",
+        "suggestedAssets": [
+          "loto/buttonStation"
+        ]
+      }
+    },
+    {
+      "irStepId": "s9",
+      "order": 9,
+      "verb": "check",
+      "action": "Check the machine and surrounding area for nonessential items and intact components.",
+      "sourceQuote": "Check the machine or equipment and the immediate area around the machine or equipment to ensure that nonessential items have been removed and that the machine or equipment components are operationally intact.",
+      "status": "flagged",
+      "flag": {
+        "reason": "The room has no asset this step could be done on, and no pattern in the move table matches its words.",
+        "suggestedAssets": []
+      }
+    },
+    {
+      "irStepId": "s10",
+      "order": 10,
+      "verb": "check",
+      "action": "Check that all employees are safely positioned or removed from the work area.",
+      "sourceQuote": "Check the work area to ensure that all employees have been safely positioned or removed from the area.",
+      "status": "flagged",
+      "flag": {
+        "reason": "Suggested assets (loto/coworker) belong to a move that step 13 (s13) already uses.",
+        "suggestedAssets": [
+          "loto/coworker"
+        ]
+      }
+    },
+    {
+      "irStepId": "s11",
+      "order": 11,
+      "verb": "verify",
+      "action": "Verify that the controls are in neutral.",
+      "sourceQuote": "Verify that the controls are in neutral.",
+      "status": "flagged",
+      "flag": {
+        "reason": "Suggested assets (loto/buttonStation) belong to a move that step 3 (s3) already uses.",
+        "suggestedAssets": [
+          "loto/buttonStation"
+        ]
+      }
+    },
+    {
+      "irStepId": "s12",
+      "order": 12,
+      "verb": "remove",
+      "action": "Remove the lockout devices and reenergize the machine.",
+      "sourceQuote": "Remove the lockout devices and reenergize the machine or equipment.",
+      "status": "compiled",
+      "move": {
+        "id": "unlock",
+        "summary": "Take the lock (and hasp) off the isolator and close it again",
+        "assets": [
+          "loto/isolator"
+        ],
+        "placedBy": "rule"
+      }
+    },
+    {
+      "irStepId": "s13",
+      "order": 13,
+      "verb": "notify",
+      "action": "Notify affected employees that servicing is complete and the equipment is ready for use.",
+      "sourceQuote": "Notify affected employees that the servicing or maintenance is completed and the machine or equipment is ready for use.",
+      "status": "compiled",
+      "move": {
+        "id": "notifyEnd",
+        "summary": "Give the all-clear to the co-worker",
+        "assets": [
+          "loto/coworker"
+        ],
+        "placedBy": "rule"
+      }
+    }
+  ],
+  "flagForManualAuthoring": [
+    {
+      "irStepId": "s2",
+      "order": 2,
+      "verb": "refer",
+      "action": "Refer to the company procedure to identify the type and magnitude of energy, its hazards and control methods.",
+      "sourceQuote": "The authorized employee shall refer to the company procedure to identify the type and magnitude of the energy that the machine or equipment utilizes, shall understand the hazards of the energy, and shall know the methods to control the energy.",
+      "reason": "The room has no asset this step could be done on, and no pattern in the move table matches its words.",
+      "suggestedAssets": []
+    },
+    {
+      "irStepId": "s6",
+      "order": 6,
+      "verb": "dissipate",
+      "action": "Dissipate or restrain stored or residual energy by grounding, repositioning, blocking, bleeding down, etc.",
+      "sourceQuote": "must be dissipated or restrained by methods such as grounding, repositioning, blocking, bleeding down, etc.",
+      "reason": "Suggested assets (loto/motor, loto/load) are not used by any move that a suggestion may claim.",
+      "suggestedAssets": [
+        "loto/motor",
+        "loto/load"
+      ]
+    },
+    {
+      "irStepId": "s8",
+      "order": 8,
+      "verb": "return",
+      "action": "Return operating controls to neutral or off after verifying isolation.",
+      "sourceQuote": "Return operating control(s) to neutral or “off” position after verifying the isolation of the equipment.",
+      "reason": "Suggested assets (loto/buttonStation) belong to a move that step 3 (s3) already uses.",
+      "suggestedAssets": [
+        "loto/buttonStation"
+      ]
+    },
+    {
+      "irStepId": "s9",
+      "order": 9,
+      "verb": "check",
+      "action": "Check the machine and surrounding area for nonessential items and intact components.",
+      "sourceQuote": "Check the machine or equipment and the immediate area around the machine or equipment to ensure that nonessential items have been removed and that the machine or equipment components are operationally intact.",
+      "reason": "The room has no asset this step could be done on, and no pattern in the move table matches its words.",
+      "suggestedAssets": []
+    },
+    {
+      "irStepId": "s10",
+      "order": 10,
+      "verb": "check",
+      "action": "Check that all employees are safely positioned or removed from the work area.",
+      "sourceQuote": "Check the work area to ensure that all employees have been safely positioned or removed from the area.",
+      "reason": "Suggested assets (loto/coworker) belong to a move that step 13 (s13) already uses.",
+      "suggestedAssets": [
+        "loto/coworker"
+      ]
+    },
+    {
+      "irStepId": "s11",
+      "order": 11,
+      "verb": "verify",
+      "action": "Verify that the controls are in neutral.",
+      "sourceQuote": "Verify that the controls are in neutral.",
+      "reason": "Suggested assets (loto/buttonStation) belong to a move that step 3 (s3) already uses.",
+      "suggestedAssets": [
+        "loto/buttonStation"
+      ]
+    }
+  ],
+  "roomDecisions": [
+    "The room is LOTO's, unchanged: all 16 scene objects, 5 standpoints, colliders, renderers, lighting and ambient life. A step can only be placed on something the room already lets a trainee do.",
+    "The starting world is LOTO's full set of 14 keys, because the renderers read those exact keys; unused ones just stay at their starting value.",
+    "Locking uses the hasp and then the padlock, as the room does. The SOP names only the lock; the hasp is how the room fits it.",
+    "Verifying isolation uses the room's voltage-tester sequence (prove, test, prove). The SOP also allows trying the start control; the room treats pressing START while locked as a mistake, so that route is not used.",
+    "Marks: 100 shared equally across compiled steps, because the SOP does not weight its steps. No quiz was generated.",
+    "Point kinds and tool use modes are labels only in the engine; behaviour comes from each action's effect and the procedure.",
+    "Moves available in this room: unlock, lock, tag, verify, isolate, stop, notifyStart, notifyEnd."
+  ],
+  "rulesDropped": [
+    {
+      "id": "restart-while-locked",
+      "reason": "watches startButton, none of which is in this module"
+    },
+    {
+      "id": "no-lock-work",
+      "reason": "belongs to the room's \"do the work\" step, which this SOP does not have"
+    },
+    {
+      "id": "no-tag-work",
+      "reason": "belongs to the room's \"do the work\" step, which this SOP does not have"
+    }
+  ],
+  "translations": {
+    "te": {
+      "status": "draft",
+      "generatedKeys": [
+        "mod.gen-osha-appa.title",
+        "mod.gen-osha-appa.subtitle",
+        "mod.gen-osha-appa.institute",
+        "brief.title",
+        "tutor.outro",
+        "mod.gen-osha-appa.step.s1.title",
+        "mod.gen-osha-appa.step.s1.instruction",
+        "mod.gen-osha-appa.step.s1.hint",
+        "mod.gen-osha-appa.step.s3.title",
+        "mod.gen-osha-appa.step.s3.instruction",
+        "mod.gen-osha-appa.step.s3.hint",
+        "mod.gen-osha-appa.step.s4.title",
+        "mod.gen-osha-appa.step.s4.instruction",
+        "mod.gen-osha-appa.step.s4.hint",
+        "mod.gen-osha-appa.step.s5.title",
+        "mod.gen-osha-appa.step.s5.instruction",
+        "mod.gen-osha-appa.step.s5.hint",
+        "mod.gen-osha-appa.step.s7.title",
+        "mod.gen-osha-appa.step.s7.instruction",
+        "mod.gen-osha-appa.step.s7.hint",
+        "mod.gen-osha-appa.step.s12.title",
+        "mod.gen-osha-appa.step.s12.instruction",
+        "mod.gen-osha-appa.step.s12.hint",
+        "mod.gen-osha-appa.step.s13.title",
+        "mod.gen-osha-appa.step.s13.instruction",
+        "mod.gen-osha-appa.step.s13.hint"
+      ],
+      "note": "Machine-translated into Telugu by the language model; not reviewed by a speaker. Every other key in this locale is copied from LOTO's own te file."
+    },
+    "hi": {
+      "status": "draft",
+      "generatedKeys": [
+        "mod.gen-osha-appa.title",
+        "mod.gen-osha-appa.subtitle",
+        "mod.gen-osha-appa.institute",
+        "brief.title",
+        "tutor.outro",
+        "mod.gen-osha-appa.step.s1.title",
+        "mod.gen-osha-appa.step.s1.instruction",
+        "mod.gen-osha-appa.step.s1.hint",
+        "mod.gen-osha-appa.step.s3.title",
+        "mod.gen-osha-appa.step.s3.instruction",
+        "mod.gen-osha-appa.step.s3.hint",
+        "mod.gen-osha-appa.step.s4.title",
+        "mod.gen-osha-appa.step.s4.instruction",
+        "mod.gen-osha-appa.step.s4.hint",
+        "mod.gen-osha-appa.step.s5.title",
+        "mod.gen-osha-appa.step.s5.instruction",
+        "mod.gen-osha-appa.step.s5.hint",
+        "mod.gen-osha-appa.step.s7.title",
+        "mod.gen-osha-appa.step.s7.instruction",
+        "mod.gen-osha-appa.step.s7.hint",
+        "mod.gen-osha-appa.step.s12.title",
+        "mod.gen-osha-appa.step.s12.instruction",
+        "mod.gen-osha-appa.step.s12.hint",
+        "mod.gen-osha-appa.step.s13.title",
+        "mod.gen-osha-appa.step.s13.instruction",
+        "mod.gen-osha-appa.step.s13.hint"
+      ],
+      "note": "Machine-translated into Hindi by the language model; not reviewed by a speaker. Every other key in this locale is copied from LOTO's own hi file."
+    }
+  },
+  "notGenerated": [
+    "quiz (no questions; features.quiz is off)",
+    "hazards (not expressible in a spec; none in this room)"
+  ],
+  "model": {
+    "requested": "anthropic/claude-sonnet-5.5",
+    "calls": [
+      {
+        "name": "search_assets",
+        "promptTokens": 2425,
+        "completionTokens": 383,
+        "costUsd": 0.00868
+      },
+      {
+        "name": "write_text",
+        "promptTokens": 1760,
+        "completionTokens": 649,
+        "costUsd": 0.01001
+      },
+      {
+        "name": "translate_te",
+        "promptTokens": 1932,
+        "completionTokens": 2207,
+        "costUsd": 0.025934
+      },
+      {
+        "name": "translate_hi",
+        "promptTokens": 1932,
+        "completionTokens": 1821,
+        "costUsd": 0.022074
+      }
+    ]
+  }
+}

@@ -1,0 +1,1105 @@
+{
+  "schemaVersion": 1,
+  "id": "gen-osha-appa",
+  "titleKey": "mod.gen-osha-appa.title",
+  "subtitleKey": "mod.gen-osha-appa.subtitle",
+  "instituteLineKey": "mod.gen-osha-appa.institute",
+  "features": {
+    "quiz": false
+  },
+  "scene": {
+    "camera": {
+      "position": [
+        0,
+        2.7,
+        6.6
+      ],
+      "target": [
+        0,
+        1.5,
+        -2.2
+      ],
+      "fov": 38
+    },
+    "objects": [
+      {
+        "id": "wall",
+        "renderer": "wall",
+        "position": [
+          0,
+          2,
+          -3.3
+        ],
+        "contactShadow": false,
+        "cullRadius": 22
+      },
+      {
+        "id": "panel",
+        "renderer": "panel",
+        "position": [
+          -2,
+          1.55,
+          -2.88
+        ],
+        "labelKey": "mod.gen-osha-appa.obj.panel",
+        "contactShadow": false,
+        "cullRadius": 1.8
+      },
+      {
+        "id": "isolator",
+        "renderer": "isolator",
+        "position": [
+          -0.75,
+          1.5,
+          -3
+        ],
+        "labelKey": "mod.gen-osha-appa.obj.isolator",
+        "contactShadow": false,
+        "cullRadius": 0.7
+      },
+      {
+        "id": "terminals",
+        "renderer": "terminals",
+        "position": [
+          -2.55,
+          1.3,
+          -2.64
+        ],
+        "labelKey": "mod.gen-osha-appa.obj.terminals",
+        "contactShadow": false,
+        "cullRadius": 0.6
+      },
+      {
+        "id": "contactor",
+        "renderer": "contactor",
+        "position": [
+          -1.7,
+          1.35,
+          -2.64
+        ],
+        "labelKey": "mod.gen-osha-appa.obj.contactor",
+        "contactShadow": false,
+        "cullRadius": 0.6
+      },
+      {
+        "id": "buttonStation",
+        "renderer": "buttonStation",
+        "position": [
+          0.35,
+          1.35,
+          -3
+        ],
+        "labelKey": "mod.gen-osha-appa.obj.buttonStation",
+        "contactShadow": false,
+        "cullRadius": 0.6
+      },
+      {
+        "id": "provingUnit",
+        "renderer": "provingUnit",
+        "position": [
+          1.55,
+          1.35,
+          -3.02
+        ],
+        "labelKey": "mod.gen-osha-appa.obj.provingUnit",
+        "contactShadow": false,
+        "cullRadius": 0.6
+      },
+      {
+        "id": "motor",
+        "renderer": "motor",
+        "position": [
+          1.6,
+          0.55,
+          -1.2
+        ],
+        "labelKey": "mod.gen-osha-appa.obj.motor",
+        "contactShadow": 0.8,
+        "cullRadius": 1.3
+      },
+      {
+        "id": "load",
+        "renderer": "load",
+        "position": [
+          2.8,
+          0.5,
+          -1.2
+        ],
+        "contactShadow": 0.6,
+        "cullRadius": 1
+      },
+      {
+        "id": "noticeBoard",
+        "renderer": "noticeBoard",
+        "position": [
+          -3.9,
+          1.6,
+          -3.02
+        ],
+        "labelKey": "mod.gen-osha-appa.obj.noticeBoard",
+        "contactShadow": false,
+        "cullRadius": 0.9
+      },
+      {
+        "id": "coworker",
+        "renderer": "coworker",
+        "position": [
+          -3.6,
+          0,
+          -1.6
+        ],
+        "labelKey": "mod.gen-osha-appa.obj.coworker",
+        "contactShadow": 0.5,
+        "cullRadius": 1.2
+      },
+      {
+        "id": "shelf",
+        "renderer": "shelf",
+        "position": [
+          0.7,
+          0.9,
+          -2.8
+        ],
+        "contactShadow": 1.2,
+        "cullRadius": 1.6
+      },
+      {
+        "id": "hasp",
+        "renderer": "hasp",
+        "position": [
+          0,
+          1,
+          -2.72
+        ],
+        "labelKey": "mod.gen-osha-appa.obj.hasp",
+        "contactShadow": false,
+        "cullRadius": 0.35
+      },
+      {
+        "id": "padlock",
+        "renderer": "padlock",
+        "position": [
+          0.48,
+          1.02,
+          -2.72
+        ],
+        "labelKey": "mod.gen-osha-appa.obj.padlock",
+        "contactShadow": false,
+        "cullRadius": 0.35
+      },
+      {
+        "id": "dangerTag",
+        "renderer": "dangerTag",
+        "position": [
+          0.95,
+          1,
+          -2.72
+        ],
+        "labelKey": "mod.gen-osha-appa.obj.dangerTag",
+        "contactShadow": false,
+        "cullRadius": 0.35
+      },
+      {
+        "id": "tester",
+        "renderer": "tester",
+        "position": [
+          1.45,
+          1,
+          -2.72
+        ],
+        "labelKey": "mod.gen-osha-appa.obj.tester",
+        "contactShadow": false,
+        "cullRadius": 0.35
+      }
+    ]
+  },
+  "points": [
+    {
+      "id": "notice",
+      "objectId": "noticeBoard",
+      "offset": [
+        0,
+        0,
+        0.09
+      ],
+      "labelKey": "mod.gen-osha-appa.pt.notice",
+      "kind": "button",
+      "radius": 0.42
+    },
+    {
+      "id": "stopButton",
+      "objectId": "buttonStation",
+      "offset": [
+        0.14,
+        0.04,
+        0.13
+      ],
+      "labelKey": "mod.gen-osha-appa.pt.stopButton",
+      "kind": "button",
+      "radius": 0.15
+    },
+    {
+      "id": "isolatorHandle",
+      "objectId": "isolator",
+      "offset": [
+        0,
+        0.02,
+        0.19
+      ],
+      "labelKey": "mod.gen-osha-appa.pt.isolatorHandle",
+      "kind": "lever",
+      "radius": 0.24
+    },
+    {
+      "id": "haspPickup",
+      "objectId": "hasp",
+      "offset": [
+        0,
+        0.08,
+        0
+      ],
+      "labelKey": "mod.gen-osha-appa.pt.haspPickup",
+      "kind": "pickup",
+      "carries": "hasp",
+      "radius": 0.17,
+      "visibleWhen": {
+        "all": [
+          {
+            "not": {
+              "flag": "haspFitted"
+            }
+          },
+          {
+            "not": {
+              "eq": [
+                "carrying",
+                "hasp"
+              ]
+            }
+          }
+        ]
+      },
+      "enabledWhen": {
+        "eq": [
+          "carrying",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "haspTarget",
+      "objectId": "isolator",
+      "offset": [
+        0,
+        -0.3,
+        0.17
+      ],
+      "labelKey": "mod.gen-osha-appa.pt.haspTarget",
+      "kind": "target",
+      "radius": 0.19,
+      "enabledWhen": {
+        "any": [
+          {
+            "eq": [
+              "carrying",
+              "hasp"
+            ]
+          },
+          {
+            "flag": "haspFitted"
+          }
+        ]
+      }
+    },
+    {
+      "id": "padlockPickup",
+      "objectId": "padlock",
+      "offset": [
+        0,
+        0.08,
+        0
+      ],
+      "labelKey": "mod.gen-osha-appa.pt.padlockPickup",
+      "kind": "pickup",
+      "carries": "padlock",
+      "radius": 0.17,
+      "visibleWhen": {
+        "all": [
+          {
+            "not": {
+              "flag": "lockApplied"
+            }
+          },
+          {
+            "not": {
+              "eq": [
+                "carrying",
+                "padlock"
+              ]
+            }
+          }
+        ]
+      },
+      "enabledWhen": {
+        "eq": [
+          "carrying",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "padlockTarget",
+      "objectId": "isolator",
+      "offset": [
+        0,
+        -0.48,
+        0.17
+      ],
+      "labelKey": "mod.gen-osha-appa.pt.padlockTarget",
+      "kind": "target",
+      "radius": 0.19,
+      "enabledWhen": {
+        "any": [
+          {
+            "eq": [
+              "carrying",
+              "padlock"
+            ]
+          },
+          {
+            "flag": "lockApplied"
+          }
+        ]
+      }
+    },
+    {
+      "id": "testerPickup",
+      "objectId": "tester",
+      "offset": [
+        0,
+        0.07,
+        0
+      ],
+      "labelKey": "mod.gen-osha-appa.pt.testerPickup",
+      "kind": "pickup",
+      "carries": "tester",
+      "radius": 0.17,
+      "visibleWhen": {
+        "not": {
+          "eq": [
+            "carrying",
+            "tester"
+          ]
+        }
+      },
+      "enabledWhen": {
+        "eq": [
+          "carrying",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "provingTerminals",
+      "objectId": "provingUnit",
+      "offset": [
+        0,
+        -0.05,
+        0.13
+      ],
+      "labelKey": "mod.gen-osha-appa.pt.provingTerminals",
+      "kind": "terminal",
+      "radius": 0.2,
+      "enabledWhen": {
+        "eq": [
+          "carrying",
+          "tester"
+        ]
+      }
+    },
+    {
+      "id": "panelTerminals",
+      "objectId": "terminals",
+      "offset": [
+        0,
+        0,
+        0.13
+      ],
+      "labelKey": "mod.gen-osha-appa.pt.panelTerminals",
+      "kind": "terminal",
+      "radius": 0.24
+    },
+    {
+      "id": "allClear",
+      "objectId": "coworker",
+      "offset": [
+        0,
+        1.5,
+        0.16
+      ],
+      "labelKey": "mod.gen-osha-appa.pt.allClear",
+      "kind": "button",
+      "radius": 0.3
+    }
+  ],
+  "procedure": {
+    "initialWorld": {
+      "notified": false,
+      "motorRunning": true,
+      "isolatorOpen": false,
+      "energized": true,
+      "haspFitted": false,
+      "lockApplied": false,
+      "tagged": false,
+      "carrying": "",
+      "testerProvedBefore": false,
+      "provenDead": false,
+      "testerProvedAfter": false,
+      "workDone": false,
+      "allClear": false,
+      "reenergizedByOther": false
+    },
+    "steps": [
+      {
+        "id": "s1",
+        "titleKey": "mod.gen-osha-appa.step.s1.title",
+        "instructionKey": "mod.gen-osha-appa.step.s1.instruction",
+        "hintKey": "mod.gen-osha-appa.step.s1.hint",
+        "focusPointIds": [
+          "notice"
+        ],
+        "points": 15,
+        "actions": [
+          {
+            "id": "a-notify",
+            "pointId": "notice",
+            "labelKey": "mod.gen-osha-appa.action.notify",
+            "effect": {
+              "notified": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "s3",
+        "titleKey": "mod.gen-osha-appa.step.s3.title",
+        "instructionKey": "mod.gen-osha-appa.step.s3.instruction",
+        "hintKey": "mod.gen-osha-appa.step.s3.hint",
+        "focusPointIds": [
+          "stopButton"
+        ],
+        "points": 15,
+        "actions": [
+          {
+            "id": "a-stop",
+            "pointId": "stopButton",
+            "labelKey": "mod.gen-osha-appa.action.stop",
+            "effect": {
+              "motorRunning": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "s4",
+        "titleKey": "mod.gen-osha-appa.step.s4.title",
+        "instructionKey": "mod.gen-osha-appa.step.s4.instruction",
+        "hintKey": "mod.gen-osha-appa.step.s4.hint",
+        "focusPointIds": [
+          "isolatorHandle"
+        ],
+        "points": 14,
+        "actions": [
+          {
+            "id": "a-isolate",
+            "pointId": "isolatorHandle",
+            "labelKey": "mod.gen-osha-appa.action.isolate",
+            "effect": {
+              "isolatorOpen": true,
+              "energized": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "s5",
+        "titleKey": "mod.gen-osha-appa.step.s5.title",
+        "instructionKey": "mod.gen-osha-appa.step.s5.instruction",
+        "hintKey": "mod.gen-osha-appa.step.s5.hint",
+        "focusPointIds": [
+          "haspPickup",
+          "haspTarget",
+          "padlockPickup",
+          "padlockTarget"
+        ],
+        "points": 14,
+        "actions": [
+          {
+            "id": "a-hasp-pick",
+            "pointId": "haspPickup",
+            "labelKey": "mod.gen-osha-appa.action.haspPickup",
+            "effect": {
+              "carrying": "hasp"
+            }
+          },
+          {
+            "id": "a-hasp-fit",
+            "pointId": "haspTarget",
+            "labelKey": "mod.gen-osha-appa.action.haspFit",
+            "effect": {
+              "haspFitted": true,
+              "carrying": ""
+            }
+          },
+          {
+            "id": "a-lock-pick",
+            "pointId": "padlockPickup",
+            "labelKey": "mod.gen-osha-appa.action.padlockPickup",
+            "effect": {
+              "carrying": "padlock"
+            }
+          },
+          {
+            "id": "a-lock-fit",
+            "pointId": "padlockTarget",
+            "labelKey": "mod.gen-osha-appa.action.padlockFit",
+            "effect": {
+              "lockApplied": true,
+              "carrying": ""
+            }
+          }
+        ]
+      },
+      {
+        "id": "s7",
+        "titleKey": "mod.gen-osha-appa.step.s7.title",
+        "instructionKey": "mod.gen-osha-appa.step.s7.instruction",
+        "hintKey": "mod.gen-osha-appa.step.s7.hint",
+        "focusPointIds": [
+          "testerPickup",
+          "provingTerminals",
+          "panelTerminals"
+        ],
+        "points": 14,
+        "actions": [
+          {
+            "id": "a-tester-pick",
+            "pointId": "testerPickup",
+            "labelKey": "mod.gen-osha-appa.action.testerPickup",
+            "effect": {
+              "carrying": "tester"
+            }
+          },
+          {
+            "id": "a-prove-before",
+            "pointId": "provingTerminals",
+            "labelKey": "mod.gen-osha-appa.action.proveBefore",
+            "effect": {
+              "testerProvedBefore": true
+            }
+          },
+          {
+            "id": "a-test-panel",
+            "pointId": "panelTerminals",
+            "labelKey": "mod.gen-osha-appa.action.testPanel",
+            "effect": {
+              "provenDead": true
+            }
+          },
+          {
+            "id": "a-prove-after",
+            "pointId": "provingTerminals",
+            "labelKey": "mod.gen-osha-appa.action.proveAfter",
+            "effect": {
+              "testerProvedAfter": true,
+              "carrying": ""
+            }
+          }
+        ]
+      },
+      {
+        "id": "s12",
+        "titleKey": "mod.gen-osha-appa.step.s12.title",
+        "instructionKey": "mod.gen-osha-appa.step.s12.instruction",
+        "hintKey": "mod.gen-osha-appa.step.s12.hint",
+        "focusPointIds": [
+          "padlockTarget",
+          "haspTarget",
+          "isolatorHandle"
+        ],
+        "points": 14,
+        "actions": [
+          {
+            "id": "a-lock-remove",
+            "pointId": "padlockTarget",
+            "labelKey": "mod.gen-osha-appa.action.padlockRemove",
+            "effect": {
+              "lockApplied": false
+            },
+            "skipWhen": {
+              "not": {
+                "flag": "lockApplied"
+              }
+            }
+          },
+          {
+            "id": "a-hasp-remove",
+            "pointId": "haspTarget",
+            "labelKey": "mod.gen-osha-appa.action.haspRemove",
+            "effect": {
+              "haspFitted": false
+            },
+            "skipWhen": {
+              "not": {
+                "flag": "haspFitted"
+              }
+            }
+          },
+          {
+            "id": "a-reclose",
+            "pointId": "isolatorHandle",
+            "labelKey": "mod.gen-osha-appa.action.reclose",
+            "effect": {
+              "isolatorOpen": false,
+              "energized": true,
+              "provenDead": false,
+              "testerProvedBefore": false,
+              "testerProvedAfter": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "s13",
+        "titleKey": "mod.gen-osha-appa.step.s13.title",
+        "instructionKey": "mod.gen-osha-appa.step.s13.instruction",
+        "hintKey": "mod.gen-osha-appa.step.s13.hint",
+        "focusPointIds": [
+          "allClear"
+        ],
+        "points": 14,
+        "actions": [
+          {
+            "id": "a-all-clear",
+            "pointId": "allClear",
+            "labelKey": "mod.gen-osha-appa.action.allClear",
+            "effect": {
+              "allClear": true
+            }
+          }
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "id": "live-work",
+        "severity": "fail",
+        "consequence": "arcFlash",
+        "titleKey": "mod.gen-osha-appa.rule.liveWork.title",
+        "explanationKey": "mod.gen-osha-appa.rule.liveWork.why",
+        "trigger": "action",
+        "when": {
+          "all": [
+            {
+              "pointIn": [
+                "panelTerminals"
+              ]
+            },
+            {
+              "not": {
+                "eq": [
+                  "carrying",
+                  "tester"
+                ]
+              }
+            },
+            {
+              "not": {
+                "flag": "isolatorOpen"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "arc-flash",
+        "severity": "fail",
+        "consequence": "arcFlash",
+        "titleKey": "mod.gen-osha-appa.rule.arcFlash.title",
+        "explanationKey": "mod.gen-osha-appa.rule.arcFlash.why",
+        "trigger": "action",
+        "when": {
+          "all": [
+            {
+              "pointIn": [
+                "panelTerminals"
+              ]
+            },
+            {
+              "not": {
+                "eq": [
+                  "carrying",
+                  "tester"
+                ]
+              }
+            },
+            {
+              "not": {
+                "flag": "provenDead"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "tester-unproven",
+        "severity": "warn",
+        "consequence": "warning",
+        "titleKey": "mod.gen-osha-appa.rule.testerUnproven.title",
+        "explanationKey": "mod.gen-osha-appa.rule.testerUnproven.why",
+        "trigger": "action",
+        "when": {
+          "all": [
+            {
+              "pointIn": [
+                "panelTerminals"
+              ]
+            },
+            {
+              "eq": [
+                "carrying",
+                "tester"
+              ]
+            },
+            {
+              "not": {
+                "flag": "testerProvedBefore"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "lock-blocks-isolator",
+        "severity": "warn",
+        "consequence": "warning",
+        "titleKey": "mod.gen-osha-appa.rule.lockBlocksIsolator.title",
+        "explanationKey": "mod.gen-osha-appa.rule.lockBlocksIsolator.why",
+        "trigger": "action",
+        "when": {
+          "all": [
+            {
+              "pointIn": [
+                "isolatorHandle"
+              ]
+            },
+            {
+              "flag": "lockApplied"
+            }
+          ]
+        }
+      },
+      {
+        "id": "out-of-order",
+        "severity": "deduct",
+        "consequence": "warning",
+        "titleKey": "mod.gen-osha-appa.rule.outOfOrder.title",
+        "explanationKey": "mod.gen-osha-appa.rule.outOfOrder.why",
+        "trigger": "action",
+        "when": {
+          "matchesOtherStep": true
+        }
+      }
+    ]
+  },
+  "quiz": [],
+  "scoring": {
+    "total": 100,
+    "procedureWeight": 100,
+    "quizWeight": 0,
+    "hintPenalty": 3,
+    "penaltyBySeverity": {
+      "fail": 30,
+      "deduct": 8,
+      "warn": 2
+    },
+    "failEndsAttempt": true,
+    "failedAttemptScore": "computed",
+    "passMark": 70
+  },
+  "inventory": {
+    "equippedKey": "carrying",
+    "tools": []
+  },
+  "stations": [
+    {
+      "id": "view",
+      "position": [
+        0.3,
+        0,
+        4.6
+      ],
+      "defaultLookAt": [
+        -0.6,
+        1.35,
+        -2.6
+      ],
+      "yawLimits": [
+        -1.2,
+        1.2
+      ],
+      "pitchLimits": [
+        -0.5,
+        0.35
+      ],
+      "dollyRange": [
+        -0.4,
+        1
+      ],
+      "labelKey": "mod.gen-osha-appa.stn.view",
+      "probe": {
+        "resolution": 128
+      }
+    },
+    {
+      "id": "board",
+      "position": [
+        -2.9,
+        0,
+        -0.6
+      ],
+      "defaultLookAt": [
+        -3.9,
+        1.6,
+        -3
+      ],
+      "yawLimits": [
+        -1.1,
+        1.3
+      ],
+      "pitchLimits": [
+        -0.5,
+        0.35
+      ],
+      "dollyRange": [
+        -0.3,
+        0.6
+      ],
+      "labelKey": "mod.gen-osha-appa.stn.board",
+      "probe": {
+        "resolution": 128
+      }
+    },
+    {
+      "id": "panel",
+      "position": [
+        -1.35,
+        0,
+        -1.15
+      ],
+      "defaultLookAt": [
+        -1.6,
+        1.45,
+        -2.9
+      ],
+      "yawLimits": [
+        -1.35,
+        1.35
+      ],
+      "pitchLimits": [
+        -0.55,
+        0.4
+      ],
+      "dollyRange": [
+        -0.3,
+        0.75
+      ],
+      "labelKey": "mod.gen-osha-appa.stn.panel",
+      "probe": {
+        "resolution": 128
+      }
+    },
+    {
+      "id": "bench",
+      "position": [
+        1.05,
+        0,
+        -1.35
+      ],
+      "defaultLookAt": [
+        0.85,
+        1.05,
+        -2.75
+      ],
+      "yawLimits": [
+        -1.6,
+        1
+      ],
+      "pitchLimits": [
+        -0.6,
+        0.35
+      ],
+      "dollyRange": [
+        -0.3,
+        0.6
+      ],
+      "labelKey": "mod.gen-osha-appa.stn.bench",
+      "probe": {
+        "resolution": 128
+      }
+    },
+    {
+      "id": "motor",
+      "position": [
+        1.7,
+        0,
+        1.5
+      ],
+      "defaultLookAt": [
+        1.8,
+        0.8,
+        -1
+      ],
+      "yawLimits": [
+        -1.3,
+        1.3
+      ],
+      "pitchLimits": [
+        -0.6,
+        0.45
+      ],
+      "dollyRange": [
+        -0.4,
+        0.7
+      ],
+      "labelKey": "mod.gen-osha-appa.stn.motor",
+      "probe": {
+        "resolution": 128
+      }
+    }
+  ],
+  "navGraph": {
+    "view": [
+      "panel",
+      "bench",
+      "motor",
+      "board"
+    ],
+    "board": [
+      "view",
+      "panel"
+    ],
+    "panel": [
+      "view",
+      "board",
+      "bench"
+    ],
+    "bench": [
+      "view",
+      "panel",
+      "motor"
+    ],
+    "motor": [
+      "view",
+      "bench"
+    ]
+  },
+  "sceneBounds": {
+    "min": [
+      -4.4,
+      0.1,
+      -3.05
+    ],
+    "max": [
+      5.1,
+      4,
+      7.6
+    ]
+  },
+  "colliders": [
+    {
+      "min": [
+        -9,
+        0,
+        -3.8
+      ],
+      "max": [
+        12.4,
+        4.4,
+        -2.85
+      ]
+    },
+    {
+      "min": [
+        -2.65,
+        0.6,
+        -3.2
+      ],
+      "max": [
+        -1.35,
+        2.5,
+        -2.55
+      ]
+    },
+    {
+      "min": [
+        -0.55,
+        0,
+        -3.1
+      ],
+      "max": [
+        1.95,
+        1,
+        -2.45
+      ]
+    },
+    {
+      "min": [
+        0.9,
+        0,
+        -1.75
+      ],
+      "max": [
+        2.25,
+        1.1,
+        -0.65
+      ]
+    },
+    {
+      "min": [
+        2.4,
+        0,
+        -1.7
+      ],
+      "max": [
+        3.2,
+        0.9,
+        -0.7
+      ]
+    },
+    {
+      "min": [
+        -3.85,
+        0,
+        -1.85
+      ],
+      "max": [
+        -3.35,
+        1.8,
+        -1.35
+      ]
+    },
+    {
+      "min": [
+        5.45,
+        0,
+        -3
+      ],
+      "max": [
+        5.75,
+        2.5,
+        4.4
+      ]
+    }
+  ]
+}

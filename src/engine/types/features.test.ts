@@ -135,7 +135,9 @@ describe('the step engine, mounted or not', () => {
 })
 
 describe('the modules already shipping', () => {
-  const procedural = MODULES.filter((m) => resolveFeatures(m).procedure)
+  // Hand-written modules only. A generated one (gen-*) declares what it was
+  // given: Compile writes no quiz, so it turns the quiz off (review.json says so).
+  const procedural = MODULES.filter((m) => resolveFeatures(m).procedure && !m.id.startsWith('gen-'))
 
   it('leaves every procedural module on the all-on defaults', () => {
     expect(procedural.length).toBeGreaterThan(0)

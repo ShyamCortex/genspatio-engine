@@ -1,0 +1,256 @@
+{
+  "kind": "extract",
+  "at": "2026-11-03T03:22:23.926Z",
+  "promptVersion": "extract-v1",
+  "sop": {
+    "file": "generator/fixtures/osha-1910-147-appA.txt",
+    "chars": 4694
+  },
+  "model": {
+    "requested": "anthropic/claude-sonnet-5.5",
+    "served": "anthropic/claude-sonnet-5.5"
+  },
+  "finishReason": "stop",
+  "usage": {
+    "promptTokens": 4192,
+    "completionTokens": 3920,
+    "totalTokens": 8112,
+    "costUsd": 0.047584
+  },
+  "ok": true,
+  "issues": [],
+  "quoteErrors": [],
+  "ir": {
+    "title": "Appendix A to § 1910.147—Typical Minimal Lockout Procedure",
+    "hazards": [
+      {
+        "id": "h1",
+        "description": "Unexpected energization or start-up of the machine or release of stored energy could cause injury.",
+        "source_quote": "the unexpected energization or start-up of the machine or equipment or release of stored energy could cause injury"
+      },
+      {
+        "id": "h2",
+        "description": "Stored or residual energy remains in the machine or equipment.",
+        "source_quote": "Stored or residual energy (such as that in capacitors, springs, elevated machine members, rotating flywheels, hydraulic systems, and air, gas, steam, or water pressure, etc.)"
+      }
+    ],
+    "ppe": [],
+    "tools": [
+      {
+        "id": "t1",
+        "name": "Assigned individual lock(s)",
+        "purpose": "Lock out energy isolating devices",
+        "source_quote": "assigned individual lock(s)"
+      }
+    ],
+    "checks": [
+      {
+        "id": "c1",
+        "description": "Check that no personnel are exposed.",
+        "source_quote": "first checking that no personnel are exposed"
+      },
+      {
+        "id": "c2",
+        "description": "Verify isolation by operating the controls or testing that the equipment will not operate.",
+        "source_quote": "verify the isolation of the equipment by operating the push button or other normal operating control(s) or by testing to make certain the equipment will not operate"
+      },
+      {
+        "id": "c3",
+        "description": "Check the machine and surrounding area for nonessential items and intact components.",
+        "source_quote": "Check the machine or equipment and the immediate area around the machine or equipment to ensure that nonessential items have been removed and that the machine or equipment components are operationally intact."
+      },
+      {
+        "id": "c4",
+        "description": "Check that all employees are safely positioned or removed from the work area.",
+        "source_quote": "Check the work area to ensure that all employees have been safely positioned or removed from the area."
+      },
+      {
+        "id": "c5",
+        "description": "Verify that the controls are in neutral.",
+        "source_quote": "Verify that the controls are in neutral."
+      }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "order": 1,
+        "section": "Sequence of Lockout",
+        "verb": "notify",
+        "action": "Notify all affected employees that servicing is required and the equipment will be shut down and locked out.",
+        "source_quote": "Notify all affected employees that servicing or maintenance is required on a machine or equipment and that the machine or equipment must be shut down and locked out to perform the servicing or maintenance.",
+        "hazard_ids": [],
+        "ppe_ids": [],
+        "tool_ids": [],
+        "check_ids": []
+      },
+      {
+        "id": "s2",
+        "order": 2,
+        "section": "Sequence of Lockout",
+        "verb": "refer",
+        "action": "Refer to the company procedure to identify the type and magnitude of energy, its hazards and control methods.",
+        "source_quote": "The authorized employee shall refer to the company procedure to identify the type and magnitude of the energy that the machine or equipment utilizes, shall understand the hazards of the energy, and shall know the methods to control the energy.",
+        "hazard_ids": [],
+        "ppe_ids": [],
+        "tool_ids": [],
+        "check_ids": []
+      },
+      {
+        "id": "s3",
+        "order": 3,
+        "section": "Sequence of Lockout",
+        "verb": "shut down",
+        "action": "Shut down the operating machine using the normal stopping procedure.",
+        "source_quote": "If the machine or equipment is operating, shut it down by the normal stopping procedure (depress stop button, open switch, close valve, etc.).",
+        "hazard_ids": [],
+        "ppe_ids": [],
+        "tool_ids": [],
+        "check_ids": []
+      },
+      {
+        "id": "s4",
+        "order": 4,
+        "section": "Sequence of Lockout",
+        "verb": "de-activate",
+        "action": "De-activate the energy isolating devices to isolate the machine from its energy sources.",
+        "source_quote": "De-activate the energy isolating device(s) so that the machine or equipment is isolated from the energy source(s).",
+        "hazard_ids": [
+          "h1"
+        ],
+        "ppe_ids": [],
+        "tool_ids": [],
+        "check_ids": []
+      },
+      {
+        "id": "s5",
+        "order": 5,
+        "section": "Sequence of Lockout",
+        "verb": "lock out",
+        "action": "Lock out the energy isolating devices with assigned individual locks.",
+        "source_quote": "Lock out the energy isolating device(s) with assigned individual lock(s).",
+        "hazard_ids": [
+          "h1"
+        ],
+        "ppe_ids": [],
+        "tool_ids": [
+          "t1"
+        ],
+        "check_ids": []
+      },
+      {
+        "id": "s6",
+        "order": 6,
+        "section": "Sequence of Lockout",
+        "verb": "dissipate",
+        "action": "Dissipate or restrain stored or residual energy by grounding, repositioning, blocking, bleeding down, etc.",
+        "source_quote": "must be dissipated or restrained by methods such as grounding, repositioning, blocking, bleeding down, etc.",
+        "hazard_ids": [
+          "h2"
+        ],
+        "ppe_ids": [],
+        "tool_ids": [],
+        "check_ids": []
+      },
+      {
+        "id": "s7",
+        "order": 7,
+        "section": "Sequence of Lockout",
+        "verb": "ensure",
+        "action": "Confirm no personnel are exposed, then verify isolation of the equipment.",
+        "source_quote": "Ensure that the equipment is disconnected from the energy source(s) by first checking that no personnel are exposed, then verify the isolation of the equipment by operating the push button or other normal operating control(s) or by testing to make certain the equipment will not operate.",
+        "hazard_ids": [
+          "h1"
+        ],
+        "ppe_ids": [],
+        "tool_ids": [],
+        "check_ids": [
+          "c1",
+          "c2"
+        ]
+      },
+      {
+        "id": "s8",
+        "order": 8,
+        "section": "Sequence of Lockout",
+        "verb": "return",
+        "action": "Return operating controls to neutral or off after verifying isolation.",
+        "source_quote": "Return operating control(s) to neutral or “off” position after verifying the isolation of the equipment.",
+        "hazard_ids": [],
+        "ppe_ids": [],
+        "tool_ids": [],
+        "check_ids": []
+      },
+      {
+        "id": "s9",
+        "order": 9,
+        "section": "Restoring Equipment to Service",
+        "verb": "check",
+        "action": "Check the machine and surrounding area for nonessential items and intact components.",
+        "source_quote": "Check the machine or equipment and the immediate area around the machine or equipment to ensure that nonessential items have been removed and that the machine or equipment components are operationally intact.",
+        "hazard_ids": [],
+        "ppe_ids": [],
+        "tool_ids": [],
+        "check_ids": [
+          "c3"
+        ]
+      },
+      {
+        "id": "s10",
+        "order": 10,
+        "section": "Restoring Equipment to Service",
+        "verb": "check",
+        "action": "Check that all employees are safely positioned or removed from the work area.",
+        "source_quote": "Check the work area to ensure that all employees have been safely positioned or removed from the area.",
+        "hazard_ids": [],
+        "ppe_ids": [],
+        "tool_ids": [],
+        "check_ids": [
+          "c4"
+        ]
+      },
+      {
+        "id": "s11",
+        "order": 11,
+        "section": "Restoring Equipment to Service",
+        "verb": "verify",
+        "action": "Verify that the controls are in neutral.",
+        "source_quote": "Verify that the controls are in neutral.",
+        "hazard_ids": [],
+        "ppe_ids": [],
+        "tool_ids": [],
+        "check_ids": [
+          "c5"
+        ]
+      },
+      {
+        "id": "s12",
+        "order": 12,
+        "section": "Restoring Equipment to Service",
+        "verb": "remove",
+        "action": "Remove the lockout devices and reenergize the machine.",
+        "source_quote": "Remove the lockout devices and reenergize the machine or equipment.",
+        "hazard_ids": [
+          "h1"
+        ],
+        "ppe_ids": [],
+        "tool_ids": [
+          "t1"
+        ],
+        "check_ids": []
+      },
+      {
+        "id": "s13",
+        "order": 13,
+        "section": "Restoring Equipment to Service",
+        "verb": "notify",
+        "action": "Notify affected employees that servicing is complete and the equipment is ready for use.",
+        "source_quote": "Notify affected employees that the servicing or maintenance is completed and the machine or equipment is ready for use.",
+        "hazard_ids": [],
+        "ppe_ids": [],
+        "tool_ids": [],
+        "check_ids": []
+      }
+    ]
+  },
+  "replyText": "{\"title\":\"Appendix A to § 1910.147—Typical Minimal Lockout Procedure\",\"hazards\":[{\"id\":\"h1\",\"description\":\"Unexpected energization or start-up of the machine or release of stored energy could cause injury.\",\"source_quote\":\"the unexpected energization or start-up of the machine or equipment or release of stored energy could cause injury\"},{\"id\":\"h2\",\"description\":\"Stored or residual energy remains in the machine or equipment.\",\"source_quote\":\"Stored or residual energy (such as that in capacitors, springs, elevated machine members, rotating flywheels, hydraulic systems, and air, gas, steam, or water pressure, etc.)\"}],\"ppe\":[],\"tools\":[{\"id\":\"t1\",\"name\":\"Assigned individual lock(s)\",\"purpose\":\"Lock out energy isolating devices\",\"source_quote\":\"assigned individual lock(s)\"}],\"checks\":[{\"id\":\"c1\",\"description\":\"Check that no personnel are exposed.\",\"source_quote\":\"first checking that no personnel are exposed\"},{\"id\":\"c2\",\"description\":\"Verify isolation by operating the controls or testing that the equipment will not operate.\",\"source_quote\":\"verify the isolation of the equipment by operating the push button or other normal operating control(s) or by testing to make certain the equipment will not operate\"},{\"id\":\"c3\",\"description\":\"Check the machine and surrounding area for nonessential items and intact components.\",\"source_quote\":\"Check the machine or equipment and the immediate area around the machine or equipment to ensure that nonessential items have been removed and that the machine or equipment components are operationally intact.\"},{\"id\":\"c4\",\"description\":\"Check that all employees are safely positioned or removed from the work area.\",\"source_quote\":\"Check the work area to ensure that all employees have been safely positioned or removed from the area.\"},{\"id\":\"c5\",\"description\":\"Verify that the controls are in neutral.\",\"source_quote\":\"Verify that the controls are in neutral.\"}],\"steps\":[{\"id\":\"s1\",\"order\":1,\"section\":\"Sequence of Lockout\",\"verb\":\"notify\",\"action\":\"Notify all affected employees that servicing is required and the equipment will be shut down and locked out.\",\"source_quote\":\"Notify all affected employees that servicing or maintenance is required on a machine or equipment and that the machine or equipment must be shut down and locked out to perform the servicing or maintenance.\",\"hazard_ids\":[],\"ppe_ids\":[],\"tool_ids\":[],\"check_ids\":[]},{\"id\":\"s2\",\"order\":2,\"section\":\"Sequence of Lockout\",\"verb\":\"refer\",\"action\":\"Refer to the company procedure to identify the type and magnitude of energy, its hazards and control methods.\",\"source_quote\":\"The authorized employee shall refer to the company procedure to identify the type and magnitude of the energy that the machine or equipment utilizes, shall understand the hazards of the energy, and shall know the methods to control the energy.\",\"hazard_ids\":[],\"ppe_ids\":[],\"tool_ids\":[],\"check_ids\":[]},{\"id\":\"s3\",\"order\":3,\"section\":\"Sequence of Lockout\",\"verb\":\"shut down\",\"action\":\"Shut down the operating machine using the normal stopping procedure.\",\"source_quote\":\"If the machine or equipment is operating, shut it down by the normal stopping procedure (depress stop button, open switch, close valve, etc.).\",\"hazard_ids\":[],\"ppe_ids\":[],\"tool_ids\":[],\"check_ids\":[]},{\"id\":\"s4\",\"order\":4,\"section\":\"Sequence of Lockout\",\"verb\":\"de-activate\",\"action\":\"De-activate the energy isolating devices to isolate the machine from its energy sources.\",\"source_quote\":\"De-activate the energy isolating device(s) so that the machine or equipment is isolated from the energy source(s).\",\"hazard_ids\":[\"h1\"],\"ppe_ids\":[],\"tool_ids\":[],\"check_ids\":[]},{\"id\":\"s5\",\"order\":5,\"section\":\"Sequence of Lockout\",\"verb\":\"lock out\",\"action\":\"Lock out the energy isolating devices with assigned individual locks.\",\"source_quote\":\"Lock out the energy isolating device(s) with assigned individual lock(s).\",\"hazard_ids\":[\"h1\"],\"ppe_ids\":[],\"tool_ids\":[\"t1\"],\"check_ids\":[]},{\"id\":\"s6\",\"order\":6,\"section\":\"Sequence of Lockout\",\"verb\":\"dissipate\",\"action\":\"Dissipate or restrain stored or residual energy by grounding, repositioning, blocking, bleeding down, etc.\",\"source_quote\":\"must be dissipated or restrained by methods such as grounding, repositioning, blocking, bleeding down, etc.\",\"hazard_ids\":[\"h2\"],\"ppe_ids\":[],\"tool_ids\":[],\"check_ids\":[]},{\"id\":\"s7\",\"order\":7,\"section\":\"Sequence of Lockout\",\"verb\":\"ensure\",\"action\":\"Confirm no personnel are exposed, then verify isolation of the equipment.\",\"source_quote\":\"Ensure that the equipment is disconnected from the energy source(s) by first checking that no personnel are exposed, then verify the isolation of the equipment by operating the push button or other normal operating control(s) or by testing to make certain the equipment will not operate.\",\"hazard_ids\":[\"h1\"],\"ppe_ids\":[],\"tool_ids\":[],\"check_ids\":[\"c1\",\"c2\"]},{\"id\":\"s8\",\"order\":8,\"section\":\"Sequence of Lockout\",\"verb\":\"return\",\"action\":\"Return operating controls to neutral or off after verifying isolation.\",\"source_quote\":\"Return operating control(s) to neutral or “off” position after verifying the isolation of the equipment.\",\"hazard_ids\":[],\"ppe_ids\":[],\"tool_ids\":[],\"check_ids\":[]},{\"id\":\"s9\",\"order\":9,\"section\":\"Restoring Equipment to Service\",\"verb\":\"check\",\"action\":\"Check the machine and surrounding area for nonessential items and intact components.\",\"source_quote\":\"Check the machine or equipment and the immediate area around the machine or equipment to ensure that nonessential items have been removed and that the machine or equipment components are operationally intact.\",\"hazard_ids\":[],\"ppe_ids\":[],\"tool_ids\":[],\"check_ids\":[\"c3\"]},{\"id\":\"s10\",\"order\":10,\"section\":\"Restoring Equipment to Service\",\"verb\":\"check\",\"action\":\"Check that all employees are safely positioned or removed from the work area.\",\"source_quote\":\"Check the work area to ensure that all employees have been safely positioned or removed from the area.\",\"hazard_ids\":[],\"ppe_ids\":[],\"tool_ids\":[],\"check_ids\":[\"c4\"]},{\"id\":\"s11\",\"order\":11,\"section\":\"Restoring Equipment to Service\",\"verb\":\"verify\",\"action\":\"Verify that the controls are in neutral.\",\"source_quote\":\"Verify that the controls are in neutral.\",\"hazard_ids\":[],\"ppe_ids\":[],\"tool_ids\":[],\"check_ids\":[\"c5\"]},{\"id\":\"s12\",\"order\":12,\"section\":\"Restoring Equipment to Service\",\"verb\":\"remove\",\"action\":\"Remove the lockout devices and reenergize the machine.\",\"source_quote\":\"Remove the lockout devices and reenergize the machine or equipment.\",\"hazard_ids\":[\"h1\"],\"ppe_ids\":[],\"tool_ids\":[\"t1\"],\"check_ids\":[]},{\"id\":\"s13\",\"order\":13,\"section\":\"Restoring Equipment to Service\",\"verb\":\"notify\",\"action\":\"Notify affected employees that servicing is complete and the equipment is ready for use.\",\"source_quote\":\"Notify affected employees that the servicing or maintenance is completed and the machine or equipment is ready for use.\",\"hazard_ids\":[],\"ppe_ids\":[],\"tool_ids\":[],\"check_ids\":[]}]}"
+}

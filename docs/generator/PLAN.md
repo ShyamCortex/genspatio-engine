@@ -10,9 +10,9 @@ Target: about 47 focused hours, done by **12 Nov 2026**. Based on `docs/generato
 | S Setup | **done 2 Nov** | `main` | `53bdae1`, `0924ad6` | CI green: typecheck + 533/533 tests on Node 22 |
 | 0a Contract | **done 3 Nov** | `phase-0a-contract` | `7084d29` | 596/596 tests (was 533); typecheck clean; browser proof done. See "0a findings" |
 | 0b Headless runner | **done 3 Nov** | `phase-0b-runner` | `195d0d9` | 606/606 tests (was 596); typecheck clean; GitHub Actions green on Node 22 (run 41508638547, 606/606). See "0b findings" |
-| 0c Catalogs | **done locally 3 Nov** | `phase-0c-catalogs` | — | 622/622 tests (was 608); typecheck clean; CI pending. See "0c findings" |
+| 0c Catalogs | **done 3 Nov** | `phase-0c-catalogs` | merged as PR #4 (`9291b1f`) | 622/622 tests (was 608); typecheck clean. See "0c findings" |
 | 0d Real numbers | not started | — | — | your measurements |
-| 1 Extract | not started | `phase-1-extract` | — | |
+| 1 Extract | **done locally 3 Nov** | `phase-1-extract` | — | 681/681 tests (was 622); typecheck clean; live OSHA run OK (all quotes found, 12/13 steps vs DRAFT gold, $0.0476); CI pending; gold + threshold need owner review. See "D5" and "1 findings" |
 | 2 Compile | not started | `phase-2-compile` | — | first demo |
 | 3 Validate + retry | not started | `phase-3-validate` | — | never cut |
 | 4 Evals | not started | `phase-4-evals` | — | never cut |
@@ -69,6 +69,22 @@ same aliases (`@engine`, `@modules`, `@assets`) with no second build setup.
 **D4 — te/hi locale text is generated** by the LLM in Compile and marked `draft` for expert review,
 because the contract tests require en/te/hi parity. (The alternative, relaxing parity for
 generated modules, is weaker for the demo.)
+
+**D5 — OpenRouter replaces the Anthropic SDK (decided 3 Nov, before Phase 1 code).**
+There are no Anthropic API credits, so the Generator calls OpenRouter
+(`https://openrouter.ai/api/v1/chat/completions`) with Node's built-in `fetch`. No SDK and no
+new package. The model is OpenRouter's `anthropic/claude-sonnet-5.5`; `GET /api/v1/models`
+(3 Nov) lists `structured_outputs` and `response_format` in its `supported_parameters`. Structured
+output is `response_format: {type: "json_schema", json_schema: {name, strict: true, schema}}` with
+the schema from `z.toJSONSchema()`, plus `provider: {require_parameters: true}` so a backend that
+would ignore the schema is not used. All provider code is in **one file, `generator/llm.ts`**,
+behind one function type `LlmFn`; the extractor never sees a URL, header or key. Provider limits on
+JSON Schema are handled in that file only, and every reply is validated with the full Zod schema
+anyway. Key: `OPENROUTER_API_KEY` in `.env` (git-ignored), read with `process.loadEnvFile`.
+*Trade-off:* OpenRouter adds a hop and its own routing and billing; in return there is no SDK
+dependency and swapping provider later is a one-file change. The `claude-api` skill's SDK names
+(`messages.parse`, `zodOutputFormat`) were checked on 3 Nov and are **not used**; the check showed
+the Anthropic SDK 1.4.0 does accept Zod 4, so the SDK remains an option if credits appear.
 
 ---
 
@@ -209,10 +225,9 @@ Hours are my estimates for focused work with Claude Code, not guarantees.
 - `generator/extract/ir.ts`: `ProcedureIR` Zod schema, **flat**: `steps[]`, `hazards[]`, `ppe[]`,
   `tools[]`, `checks[]`, each with `id`, cross-refs by id, and `source_quote` on every step.
   No recursion, no min/max/length constraints in the LLM schema (enforced in code instead).
-- `generator/extract/extract.ts`: `client.messages.parse()` with structured output from the Zod
-  schema, model `claude-sonnet-5-5`. **Verify exact SDK names (`output_config.format`,
-  `zodOutputFormat`) against the `claude-api` skill before writing code.** They are recorded
-  here from your notes and are **unverified**.
+- `generator/extract/extract.ts`: one model call with structured output from the Zod schema,
+  model `anthropic/claude-sonnet-5.5` via OpenRouter (see **D5**; this replaced the planned
+  Anthropic SDK `messages.parse()`). The provider is `generator/llm.ts`, behind `LlmFn`.
 - `generator/extract/quotes.ts`: every `source_quote` must appear in the SOP (whitespace- and
   quote-normalised). Missing ones are listed as errors.
 - `generator/fixtures/osha-1910-147-appA.txt` (the public-domain text) + hand-written
@@ -220,8 +235,37 @@ Hours are my estimates for focused work with Claude Code, not guarantees.
 - CLI: `npx vite-node generator/cli.ts extract <sop.txt>`.
 - **Done when:** OSHA SOP → IR with every quote found and step match vs gold ≥ an agreed
   threshold (we set it after seeing the first run, and write it down).
-- **Risks:** the SDK helper may expect Zod v3 types. Check, and fall back to
-  `z.toJSONSchema()` + manual parse if needed. Cost per call is unknown until measured.
+- **Risks:** the provider may reject some JSON Schema keywords (handled in `llm.ts` only). Cost
+  per call is unknown until measured. The gold IR is a draft until the owner reviews it.
+
+**1 findings (3 Nov).**
+- **Live run (the only one):** OSHA 1910.147 App. A through OpenRouter, `anthropic/claude-sonnet-5.5`
+  (served by the same id), prompt `extract-v1`. 4,192 tokens in, 3,920 out, **$0.047584** (cost as
+  reported by OpenRouter; the response included it). Finish reason `stop`. The structured-output
+  request was accepted as sent: no schema keyword had to be removed. It took one attempt.
+- **Result:** valid against the full Zod schema, **all quotes found in the SOP**, 13 steps (8
+  lockout, 5 restore), 2 hazards, 0 PPE, 1 tool, 5 checks. It invented no PPE.
+- **Score against the DRAFT gold (provisional, gold not reviewed): recall 12/13, precision 12/13,
+  order 100%.** The single miss is a scorer artefact, not a wrong extraction: for the stored-energy
+  step the gold quotes the whole sentence including the long parenthetical, the model quoted only
+  its tail ("must be dissipated or restrained by…"), and the two overlap by less than 0.5.
+  Jaccard is hurt by unequal quote lengths. Options for the owner: shorten the gold quote, or
+  switch the scorer to overlap / the shorter quote. Not changed after seeing the result, on purpose.
+- **Other differences from the draft gold:** the model made `refer` (not `identify`) the verb of
+  step 2 and `ensure` (not `verify`) the verb of step 7; it listed only the lock as a tool
+  (gold: 3). Hazard and check counts match the gold (2 and 5). Tools, and which ids each step
+  links to, are not scored and were not compared.
+- **Threshold: NOT set yet.** Proposal for the owner: once the gold is marked `REVIEWED`, require
+  step recall and precision >= 0.90 and 0 quote errors on OSHA. Write the agreed number here.
+- **Offline tests:** 53 new tests (schema, quotes, provider request/response/error/redaction,
+  extractor with a stand-in model, scorer, gold integrity) plus 6 that replay the saved live reply
+  (`generator/fixtures/replies/osha-appA.sonnet-5.5.run.json`) with no network. CI never calls the
+  API and needs no key. 681/681 pass (was 622); typecheck clean.
+- **Not tracked on purpose:** `generator/runs/` is git-ignored (it may hold SOP text and model output);
+  the one run CI replays is the pinned copy under `fixtures/replies/`.
+- **Gaps:** one run is one sample; model replies vary, so a second run could differ. Cost for other
+  SOPs is unknown. `@types/node` is not installed, so `generator/node-shim.d.ts` types the few Node
+  calls used (delete it if `@types/node` is added). The extractor has no retry (Phase 3).
 
 ### 2 — Compile (≈8 h) → **first demo**
 - `generator/compile/compile.ts`: IR → `ModuleSpec`. Plain code does structure: one step per IR
@@ -269,7 +313,8 @@ Hours are my estimates for focused work with Claude Code, not guarantees.
 - **Locale parity** forces te/hi generation. Translation quality is unverified, so it is marked draft.
 - **Contract tests over every module** can make a generated module fail on camera/sightline
   rules unrelated to the procedure. Mitigated by reusing LOTO's layout.
-- **SDK/Zod v4 compatibility** for structured outputs: unverified, so check early in Phase 1.
+- **Provider structured-output limits** (OpenRouter, D5): some JSON Schema keywords may be
+  rejected. Handled in `generator/llm.ts` only; replies are always re-validated with Zod.
 - **Time:** cut Haiku comparison, then the review page. Never cut 3 or 4.
 
 ---
@@ -335,12 +380,11 @@ sizes, labelled as this machine. Don't claim any fps number. Update PLAN.md.
 
 ### Prompt 1
 ```
-Read CLAUDE.md, AUDIT.md, PLAN.md. Do Phase 1 (Extract) only, on branch phase-1-extract. First
-load the claude-api skill and verify the current @anthropic-ai/sdk structured-output API
-(messages.parse, output_config.format, the Zod helper) and whether it accepts Zod v4. Report what
-you found before coding. Build generator/extract/{ir.ts,extract.ts,quotes.ts}, a flat ProcedureIR
-(no recursion, no min/max in the LLM schema; enforce in code), model claude-sonnet-5-5, API key
-from .env (never print it). Add the OSHA 1910.147 Appendix A text as a fixture, help me write the
+Read CLAUDE.md, AUDIT.md, PLAN.md. Do Phase 1 (Extract) only, on branch phase-1-extract. Provider
+is OpenRouter (D5), not the Anthropic SDK: all provider code in generator/llm.ts using fetch, key
+OPENROUTER_API_KEY from .env (never print it), no new packages. Build
+generator/extract/{ir.ts,extract.ts,quotes.ts}, a flat ProcedureIR (no recursion, no min/max in
+the LLM schema; enforce in code), model anthropic/claude-sonnet-5.5. Add the OSHA 1910.147 Appendix A text as a fixture, help me write the
 gold IR (draft it, I correct it), and a compareIR scorer. CLI via vite-node. Unit tests mock the
 API. One live run on OSHA, saved under generator/runs/. Commit, update PLAN.md, teaching block.
 ```

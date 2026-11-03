@@ -15,7 +15,7 @@ Target: about 47 focused hours, done by **12 Nov 2026**. Based on `docs/generato
 | 1 Extract | **done 3 Nov** | `phase-1-extract` | merged as PR #5 (`7838c79`) | 681/681 tests (was 622); typecheck clean; CI green on `main`; live OSHA run OK (all quotes found, 12/13 steps vs DRAFT gold, $0.0476); gold + threshold still need owner review. See "D5" and "1 findings" |
 | 2 Compile | **done 3 Nov** | `phase-2-compile` | merged as PR #6 (`c3600ff`) | 723/723 tests (was 681); typecheck clean; CI green (PR and `main`); live OSHA compile OK ($0.0667, 4 calls), module `gen-osha-appa` plays end to end: 7 of 13 steps compiled, 6 flagged for a human. `@types/node` added, `node-shim.d.ts` removed. See "2 findings" |
 | 3 Validate + retry | **done 3 Nov** | `phase-3-validate` | merged as PR #8 (`65f7382`) | 745/745 tests (was 723); typecheck clean; seven checks incl. the 0b perfect trainee; live demo: planted unreachable step repaired on the first retry ($0.009014, 1 call), back to exactly the committed spec. Validation does NOT catch a physically unsafe order (verify before isolate passes). See "3 findings" |
-| 4 Evals | **Part A done 3 Nov; Part B waiting on owner** | `phase-4-evals` | see PR | 778/778 tests (was 745); typecheck clean. Both Phase 3 gaps closed (order check, rule-delete block); eval harness + live table for OSHA ("dev, not held out"): 5 of 5 planted defects caught. New SOPs proposed, not yet picked, fetched or run. See "4 findings (Part A)" |
+| 4 Evals | **Part A done 3 Nov (order-repair policy added 3 Nov); Part B: SOPs fetched and golds created EMPTY, waiting on owner** | `phase-4-evals` (Part A), then `claude/zealous-heisenberg-5k4bdv` (policy + held-out files) | PR #9 merged; follow-up see PR | 804/804 tests (was 778); typecheck clean. Order is fixed by code, never the model; any repair that removes a compiled step ends `needs_human`; key loader works with no `.env`. Held-out A, B, C fetched into `generator/fixtures/heldout/` with empty DRAFT golds and a `GOLD-RULES.md` with a TODO for the quote-span rule. No model run on them. Table re-recorded live once. See "4 findings (Part A)" and "4 follow-up" |
 | 5 Review + polish | not started | `phase-5-polish` | — | |
 
 ---
@@ -80,7 +80,7 @@ the schema from `z.toJSONSchema()`, plus `provider: {require_parameters: true}` 
 would ignore the schema is not used. All provider code is in **one file, `generator/llm.ts`**,
 behind one function type `LlmFn`; the extractor never sees a URL, header or key. Provider limits on
 JSON Schema are handled in that file only, and every reply is validated with the full Zod schema
-anyway. Key: `OPENROUTER_API_KEY` in `.env` (git-ignored), read with `process.loadEnvFile`.
+anyway. Key: `OPENROUTER_API_KEY`, taken from the process environment first; `.env` (git-ignored) is read with `process.loadEnvFile` only if the variable is unset and the file exists (a cloud session has no `.env`).
 *Trade-off:* OpenRouter adds a hop and its own routing and billing; in return there is no SDK
 dependency and swapping provider later is a one-file change. The `claude-api` skill's SDK names
 (`messages.parse`, `zodOutputFormat`) were checked on 3 Nov and are **not used**; the check showed
@@ -445,9 +445,17 @@ is still a DRAFT.
   changed.
 - **Not done on purpose:** no model run on any new SOP; no held-out numbers; Haiku comparison;
   tracing (Langfuse is Phase 5 and needs keys, so it is not started).
-- **Part B (waiting):** three public-domain SOPs proposed (two lockouts that fit the room, one
-  that mostly does not). On the owner's pick they are fetched into `generator/fixtures/`; the owner
-  writes the gold IR by hand before any model run.
+- **Part B:** the owner picked three SOPs; see "4 follow-up" below. The owner writes the gold IR by hand before any model run.
+
+**4 follow-up (3 Nov, owner's decisions).**
+- **Key loader.** `readApiKey` in `generator/llm.ts` now uses `process.env.OPENROUTER_API_KEY` when it is set and non-empty, and reads `.env` only if the file exists. A missing `.env` is not an error; an unreadable one gives a plain message that repeats nothing from the file. The key is never printed (6 new tests use fake keys).
+- **Order-repair policy.** A module that fails the `order` check is fixed by code: `reorderToSopOrder` (`validate/repair.ts`) re-sorts the steps into the IR's order (the `order` numbers in review.json) and renumbers the titles in en, te and hi. It runs in `validateWithRetry` before any model call, so the model is never shown an order issue and has no operation for it. A fixed module ends `repaired` with 0 model calls, and review.json records it under `validation.codeRepairs` (absent when there is none, so the committed `gen-osha-appa/review.json` is unchanged). The planted `wrong-order` module comes back to exactly the committed spec, locales and review.
+- **Step removal is a person's decision.** `flag_step` is still carried out (so the person can see what was lost, and review.json lists the step), but any repair that removes a compiled step stops the loop and ends `needs_human`, even if the module would then validate. Same mechanism as the rule-deletion block. The `repair-v1` prompt is unchanged, so the saved live repair still replays.
+- **Re-recorded live once, OSHA only:** 10 calls, **$0.1817** as reported by OpenRouter, 79.1 s in model calls. It had to be re-recorded because the old recording held one model call for `wrong-order` that the pipeline no longer makes. Table: `docs/generator/evals/2026-11-03.{md,json}` (same date, so it replaced the earlier one). **Planted defects: 5 of 5 caught; `wrong-order` now `repaired` by code in 0 calls; `silent-mistake` still `needs_human` after 2 calls; the other three repaired in 1 call each.** The table gained a "Fixed by code" column.
+- **Sampling note, not a regression:** this recording scores OSHA step recall and precision **12/13** (the stored-energy step, `s6`), where the previous recording scored 13/13. Same SOP, same prompt: the model's reply varies between runs. Extraction, compile (7 compiled / 6 flagged) and validation (`valid`, 0 repairs) are otherwise the same.
+- **Held-out SOPs (Part B, partly done).** Fetched from ecfr.gov (osha.gov refused scripted requests earlier), current to 2026-11-02, fetched 2026-11-03, saved with source URL and date at the top of `generator/fixtures/heldout/`: `osha-1910-333-b2.txt` (A), `osha-1910-269-d6-d8i.txt` (B), `osha-1910-146-d-entry.txt` (C). Only the scoped paragraphs, wording unchanged. **A**: (b)(2) through (v)(D), with its Notes. **B**: (d)(6), (d)(7), (d)(8)(i)(A)-(E). **C — my scope call, please check it:** the opening sentence of (d), (d)(3) (items i-vi) and (d)(5) (items i-vi plus the Note). Left out of (d): (1) unauthorized entry, (2) hazard evaluation, (4) equipment, (6)-(8) attendants and roles, (9) rescue, (10) permit system, (11)-(14). Widen it by re-fetching if you want more.
+- **Empty golds** in `generator/fixtures/heldout/gold/<name>.ir.json`: same keys as the OSHA gold, `gold_status: DRAFT`, title `""` and no hazards, PPE, tools, checks or steps. `GOLD-RULES.md` has a TODO where the quote-span rule goes. `heldout.test.ts` checks provenance, scope boundaries, emptiness and that `cases.ts` lists only the OSHA case. **No model has been run on A, B or C.**
+- **Still open:** you write the quote-span rule and the golds; then the three SOPs go into `cases.ts` as `held-out` and get one live run. The Haiku comparison and tracing are not started.
 
 ### 5 — Review + polish (≈6 h)
 - Expert review page (cut second): a dev-only route listing steps with source quotes, approve/edit,

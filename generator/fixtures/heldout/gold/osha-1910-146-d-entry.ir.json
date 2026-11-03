@@ -1,0 +1,10 @@
+{
+  "gold_status": "DRAFT",
+  "gold_note": "EMPTY. Held-out SOP for 29 CFR 1910.146(d), entry-procedure items. No steps, hazards, PPE, tools or checks are filled in. To be written by the owner by hand from the SOP text, following GOLD-RULES.md, BEFORE any model run. NOT yet reviewed by a human: not a right answer until the owner sets gold_status to REVIEWED.",
+  "title": "",
+  "hazards": [],
+  "ppe": [],
+  "tools": [],
+  "checks": [],
+  "steps": []
+}

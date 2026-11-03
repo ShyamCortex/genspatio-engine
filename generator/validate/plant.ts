@@ -19,7 +19,8 @@
  *                     can bring a rule back, so this one must end 'needs_human'.
  *   wrong-order       "test for dead" (s7) sits ahead of "isolate" (s4). Every
  *                     runtime check passes (3 findings); only the order check
- *                     catches it. No operation reorders, so it ends 'needs_human'.
+ *                     catches it. Fixed by CODE (re-sorted into the SOP's order, no
+ *                     model call), so it ends 'repaired' with 0 retries.
  *
  * Used by the tests and by `generator/cli.ts validate --plant <kind>` (the live
  * demo). A planted module is never written to src/modules/.

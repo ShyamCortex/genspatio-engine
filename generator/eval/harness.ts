@@ -158,6 +158,8 @@ export interface CaseResult {
     status: ValidationStatus
     retries: number
     checks: Record<CheckName, 'pass' | 'fail' | 'skipped'>
+    /** Fixes made by plain code with no model call, e.g. "reorder_steps: s1, s3, s7 -> s1, s3, s4". */
+    codeRepairs: string[]
     remainingIssues: string[]
     spend: Spend
   }
@@ -241,6 +243,7 @@ export async function runCase(
       status: checked.status,
       retries: checked.record.retries,
       checks: checked.record.checks,
+      codeRepairs: (checked.record.codeRepairs ?? []).map((c) => `${c.kind}: ${c.detail}`),
       remainingIssues: checked.record.remainingIssues.map((i) => `[${i.check}] ${i.message}`),
       spend: spend(slice(v0)),
     },
@@ -260,6 +263,8 @@ export interface PlantedResult {
   /** Where the repair loop ended. */
   status: ValidationStatus
   retries: number
+  /** Fixes made by plain code with no model call. */
+  codeRepairs: string[]
   ops: { op: string; target: string; applied: boolean }[]
   needsHumanBecause: string[]
   spend: Spend
@@ -280,6 +285,7 @@ export async function runPlanted(
     caughtBy: [...new Set(first.issues.map((i) => i.check))],
     status: out.status,
     retries: out.record.retries,
+    codeRepairs: (out.record.codeRepairs ?? []).map((c) => `${c.kind}: ${c.detail}`),
     ops: out.record.repairs.map((r) => ({ op: r.op, target: r.target, applied: r.applied })),
     needsHumanBecause: out.record.needsHumanBecause ?? [],
     spend: spend(input.entries.slice(e0)),

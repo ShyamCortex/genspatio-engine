@@ -1,4 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import {
   API_KEY_VAR,
@@ -8,6 +11,7 @@ import {
   LLM_MODEL,
   LlmError,
   parseResponse,
+  readApiKey,
   type LlmRequest,
 } from './llm'
 
@@ -137,5 +141,72 @@ describe('createLlm', () => {
 describe('configuration', () => {
   it('reads the key from OPENROUTER_API_KEY', () => {
     expect(API_KEY_VAR).toBe('OPENROUTER_API_KEY')
+  })
+})
+
+describe('readApiKey: environment first, .env only if it exists', () => {
+  const FAKE = 'test-key-not-real-123'
+  const FILE_KEY = 'file-key-not-real-456'
+  let saved: string | undefined
+  let dir: string
+  beforeEach(() => {
+    saved = process.env[API_KEY_VAR]
+    delete process.env[API_KEY_VAR]
+    dir = mkdtempSync(join(tmpdir(), 'llm-env-'))
+  })
+  afterEach(() => {
+    if (saved === undefined) delete process.env[API_KEY_VAR]
+    else process.env[API_KEY_VAR] = saved
+    rmSync(dir, { recursive: true, force: true })
+  })
+
+  it('uses the process environment and never opens the file (a directory in its place would make loadEnvFile throw)', () => {
+    process.env[API_KEY_VAR] = FAKE
+    expect(readApiKey(dir) === FAKE).toBe(true)
+  })
+
+  it('with no env var and no .env file, says the variable is not set and does not crash on the missing file', () => {
+    const err = (() => {
+      try {
+        readApiKey(join(dir, 'missing.env'))
+      } catch (e) {
+        return e as Error
+      }
+    })()
+    expect(err).toBeInstanceOf(LlmError)
+    expect(err!.message).toContain('OPENROUTER_API_KEY is not set')
+  })
+
+  it('with no env var but a .env file, reads the key from it', () => {
+    const file = join(dir, '.env')
+    writeFileSync(file, `${API_KEY_VAR}=${FILE_KEY}\n`)
+    expect(readApiKey(file) === FILE_KEY).toBe(true)
+  })
+
+  it('the environment wins over the file', () => {
+    const file = join(dir, '.env')
+    writeFileSync(file, `${API_KEY_VAR}=${FILE_KEY}\n`)
+    process.env[API_KEY_VAR] = FAKE
+    expect(readApiKey(file) === FAKE).toBe(true)
+  })
+
+  it('an empty variable counts as unset, so the file is used', () => {
+    const file = join(dir, '.env')
+    writeFileSync(file, `${API_KEY_VAR}=${FILE_KEY}\n`)
+    process.env[API_KEY_VAR] = ''
+    expect(readApiKey(file) === FILE_KEY).toBe(true)
+  })
+
+  it('an unreadable .env gives a clear error that repeats nothing from the file or the environment', () => {
+    const err = (() => {
+      try {
+        readApiKey(dir) // exists, but is a directory
+      } catch (e) {
+        return e as Error
+      }
+    })()
+    expect(err).toBeInstanceOf(LlmError)
+    expect(err!.message).toContain('could not be read')
+    expect(err!.message).not.toContain(FAKE)
   })
 })

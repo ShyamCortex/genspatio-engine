@@ -11,9 +11,18 @@
  *      |
  *      still failing after `maxRetries` model calls --> 'needs_human'
  *
- * A reply that asks to DELETE A RULE ends the loop at once as 'needs_human',
- * even if the module would then validate (see repair.ts). That is enforced in
- * code; the prompt's "do not remove a safety rule" is only the first line.
+ * Two things are decided by CODE, never by the model (owner's policy, Phase 4):
+ *
+ *  - ORDER. A module that fails the `order` check is re-sorted into the IR's SOP
+ *    order before any model call (`reorderToSopOrder`). The model is never shown
+ *    an order issue and has no operation for it. It ends 'repaired' with 0 model
+ *    calls, and the fix is written to review.json as a code repair.
+ *  - LOSING WORK. A reply that asks to DELETE A RULE, or whose repair REMOVES A
+ *    COMPILED STEP (flag_step), ends the loop at once as 'needs_human', even if
+ *    the module would then validate (see repair.ts). A module that quietly
+ *    stopped teaching something must never read as repaired. The prompt's "do
+ *    not remove a safety rule" and "use flag_step only when ..." are only the
+ *    first line; this is enforced here.
  *
  * Why a cap, and why 2. Each retry costs a model call, and a model that could
  * not fix a problem with the issue list in front of it twice is unlikely to on
@@ -40,7 +49,7 @@ import { CompileError, ask } from '../compile/text'
 import type { CallRecord } from '../compile/text'
 import { validateModule } from './checks'
 import type { CheckName, GeneratedModule, Issue, PerfectRunSummary, ValidationReport } from './checks'
-import { REPAIR_OPS, RepairOpSchema, applyRepair, repairContext } from './repair'
+import { REPAIR_OPS, RepairOpSchema, applyRepair, reorderToSopOrder, repairContext } from './repair'
 import type { RepairOp } from './repair'
 
 export const REPAIR_PROMPT_VERSION = 'repair-v1'
@@ -48,15 +57,17 @@ export const MAX_RETRIES = 2
 
 export type ValidationStatus = 'valid' | 'repaired' | 'needs_human'
 
-/** Written into review.json, so whoever signs the module off sees how it got here. */
+/** Written into review.json, so whoever signs the module off sees how it got here. 'repaired' = fixed by the model or by code. */
 export interface ValidationRecord {
   status: ValidationStatus
   /** Model calls made to repair it: 0 means it passed first time. */
   retries: number
   checks: Record<CheckName, 'pass' | 'fail' | 'skipped'>
   perfectRun?: PerfectRunSummary
-  /** Why a person must decide although the loop could have gone on (a rule deletion was requested). */
+  /** Why a person must decide although the loop could have gone on (a rule deletion was requested, or a compiled step was removed). */
   needsHumanBecause?: string[]
+  /** Fixes made by plain code, no model: today only a re-sort into the SOP's order. Absent when none. */
+  codeRepairs?: { kind: 'reorder_steps'; detail: string }[]
   /** Every operation the model asked for, applied or refused, in order. */
   repairs: { retry: number; op: RepairOp['op']; target: string; reason: string; applied: boolean; refusedBecause?: string }[]
   remainingIssues: Issue[]
@@ -104,6 +115,18 @@ export async function validateWithRetry(
   let feedback: string[] = []
   let retries = 0
   const needsHumanBecause: string[] = []
+  const codeRepairs: NonNullable<ValidationRecord['codeRepairs']> = []
+
+  /** Order is code's job: re-sort, say so, and look again. A failed schema is not touched (nothing else can be trusted). */
+  const fixOrderByCode = () => {
+    if (report.checks.order !== 'fail' || report.checks.schema === 'fail') return
+    const out = reorderToSopOrder(current)
+    if (!out.moved) return
+    current = out.module
+    codeRepairs.push({ kind: 'reorder_steps', detail: `${out.from.join(', ')} -> ${out.to.join(', ')}` })
+    report = validateModule(current, { sopText: opts.sopText })
+  }
+  fixOrderByCode()
 
   while (!report.ok && retries < maxRetries && report.checks.schema !== 'fail' && needsHumanBecause.length === 0) {
     retries++
@@ -143,17 +166,25 @@ export async function validateWithRetry(
     ]
     current = outcome.module
     report = validateModule(current, { sopText: opts.sopText })
+    fixOrderByCode()
     needsHumanBecause.push(...outcome.needsPerson.map((r) => `${r.op.op} (${target(r.op)}): ${r.why}`))
   }
 
   const status: ValidationStatus =
-    needsHumanBecause.length > 0 ? 'needs_human' : report.ok ? (retries === 0 ? 'valid' : 'repaired') : 'needs_human'
+    needsHumanBecause.length > 0
+      ? 'needs_human'
+      : report.ok
+        ? retries === 0 && codeRepairs.length === 0
+          ? 'valid'
+          : 'repaired'
+        : 'needs_human'
   const record: ValidationRecord = {
     status,
     retries,
     checks: report.checks,
     ...(report.perfectRun && { perfectRun: report.perfectRun }),
     ...(needsHumanBecause.length > 0 && { needsHumanBecause }),
+    ...(codeRepairs.length > 0 && { codeRepairs }),
     repairs,
     remainingIssues: report.issues,
   }

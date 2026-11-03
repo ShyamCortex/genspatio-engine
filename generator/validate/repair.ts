@@ -23,6 +23,16 @@
  *   flag_step        give up on one step: take it out of the module and list it
  *                    in review.json for a human, exactly as Compile flags the
  *                    steps it cannot place. The module keeps at least one step.
+ *                    It is carried out so a person can see what was lost, but ANY
+ *                    repair that removes a compiled step ends 'needs_human'
+ *                    (retry.ts): a module that quietly stopped teaching a step
+ *                    must never read as repaired.
+ *
+ * Order is not an operation at all. A module whose steps are out of the SOP's
+ * order is fixed by CODE (`reorderToSopOrder`, called by retry.ts before any
+ * model call): the right order is a fact in review.json, so there is nothing for
+ * a model to decide, and letting it choose let it "fix" a wrong order by
+ * deleting the step (Phase 4 live run).
  *
  * Everything an operation adds is the room's: ids, effects, conditions, and
  * the room's own en/te/hi text for any label it brings. A refused operation
@@ -66,7 +76,7 @@ export interface RepairOutcome {
   module: GeneratedModule
   applied: RepairOp[]
   rejected: { op: RepairOp; why: string }[]
-  /** Refused operations that also mean "a person must decide" (today: any rule deletion). */
+  /** Operations that mean "a person must decide": a refused rule deletion, or a step removal that was carried out. */
   needsPerson: { op: RepairOp; why: string }[]
 }
 
@@ -90,6 +100,10 @@ export function applyRepair(module: GeneratedModule, ops: RepairOp[]): RepairOut
       applyOne(draft, op)
       current = draft
       applied.push(op)
+      // The step is gone from the module (and listed in review.json), but the module no longer teaches it.
+      if (op.op === 'flag_step') {
+        needsPerson.push({ op, why: `step "${op.step_id.trim()}" was removed from the module; a repair that removes a compiled step always goes to a person` })
+      }
     } catch (e) {
       if (!(e instanceof Refused)) throw e
       rejected.push({ op, why: e.message })
@@ -174,23 +188,51 @@ function removeRule(m: GeneratedModule, ruleId: string): never {
   throw new NeedsPerson(`rule "${ruleId}" is a safety rule and is never deleted by a repair; a person must decide`)
 }
 
+/** Each step title starts with the module's own step number ("3. ..."): make them match the order the steps are in now. */
+function renumberTitles(m: GeneratedModule) {
+  for (const locale of ['en', 'te', 'hi'] as const) {
+    const bundle = m.locales[locale]
+    m.spec.procedure.steps.forEach((s, i) => {
+      const k = stepKeys(m.spec.id, s.id).title
+      if (bundle[k] !== undefined) bundle[k] = bundle[k].replace(/^\d+\.\s*/, `${i + 1}. `)
+    })
+  }
+}
+
+/**
+ * Fix a wrong step order by code: put the module's steps into the SOP's order.
+ * review.json keeps each step's place in the SOP (the IR's `order`); the steps
+ * that have an entry there are re-sorted among the slots they already occupy
+ * (stable, so equal places keep their order), and any step review.json does not
+ * list stays where it is. Titles are renumbered in every language. Nothing is
+ * added or removed, so no step can be lost by this. No model is involved.
+ * Pure: returns a new module; `moved` is false when nothing was out of order.
+ */
+export function reorderToSopOrder(module: GeneratedModule): { module: GeneratedModule; moved: boolean; from: string[]; to: string[] } {
+  const m = structuredClone(module)
+  const from = m.spec.procedure.steps.map((s) => s.id)
+  if (!m.review) return { module: m, moved: false, from, to: from }
+  const place = new Map(m.review.steps.map((s) => [s.irStepId, s.order]))
+  const steps = m.spec.procedure.steps
+  const slots = steps.flatMap((s, i) => (place.has(s.id) ? [i] : []))
+  const sorted = slots.map((i) => steps[i]).sort((a, b) => place.get(a.id)! - place.get(b.id)!)
+  slots.forEach((slot, k) => (steps[slot] = sorted[k]))
+  const to = steps.map((s) => s.id)
+  const moved = to.some((id, i) => id !== from[i])
+  if (moved) renumberTitles(m)
+  return { module: m, moved, from, to }
+}
+
 function flagStep(m: GeneratedModule, stepId: string, reason: string) {
   stepOf(m, stepId)
   const steps = m.spec.procedure.steps
   if (steps.length === 1) throw new Refused(`step "${stepId}" is the module's only step; flagging it leaves no module`)
   m.spec.procedure.steps = steps.filter((s) => s.id !== stepId)
 
-  // Its words go, and the steps after it are renumbered in every language,
-  // because each title starts with the module's own step number ("3. ...").
+  // Its words go, and the steps after it are renumbered in every language.
   const keys = stepKeys(m.spec.id, stepId)
-  for (const locale of ['en', 'te', 'hi'] as const) {
-    const bundle = m.locales[locale]
-    for (const k of Object.values(keys)) delete bundle[k]
-    m.spec.procedure.steps.forEach((s, i) => {
-      const k = stepKeys(m.spec.id, s.id).title
-      if (bundle[k] !== undefined) bundle[k] = bundle[k].replace(/^\d+\.\s*/, `${i + 1}. `)
-    })
-  }
+  for (const locale of ['en', 'te', 'hi'] as const) for (const k of Object.values(keys)) delete m.locales[locale][k]
+  renumberTitles(m)
 
   const review = m.review
   if (!review) return

@@ -52,8 +52,8 @@ export interface CallRecord {
   reply: LlmReply
 }
 
-/** Runs one call through `llm`, records it, and validates the reply. */
-async function ask<S extends z.ZodType>(
+/** Runs one call through `llm`, records it, and validates the reply. Also used by validate/retry.ts. */
+export async function ask<S extends z.ZodType>(
   llm: LlmFn,
   calls: CallRecord[],
   schemaName: string,

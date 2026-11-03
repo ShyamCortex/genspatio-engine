@@ -10,7 +10,7 @@ Target: about 47 focused hours, done by **12 Nov 2026**. Based on `docs/generato
 | S Setup | **done 2 Nov** | `main` | `53bdae1`, `0924ad6` | CI green: typecheck + 533/533 tests on Node 22 |
 | 0a Contract | **done 3 Nov** | `phase-0a-contract` | `7084d29` | 596/596 tests (was 533); typecheck clean; browser proof done. See "0a findings" |
 | 0b Headless runner | **done 3 Nov** | `phase-0b-runner` | `195d0d9` | 606/606 tests (was 596); typecheck clean; GitHub Actions green on Node 22 (run 41508638547, 606/606). See "0b findings" |
-| 0c Catalogs | not started | `phase-0c-catalogs` | — | |
+| 0c Catalogs | **done locally 3 Nov** | `phase-0c-catalogs` | — | 622/622 tests (was 608); typecheck clean; CI pending. See "0c findings" |
 | 0d Real numbers | not started | — | — | your measurements |
 | 1 Extract | not started | `phase-1-extract` | — | |
 | 2 Compile | not started | `phase-2-compile` | — | first demo |
@@ -165,6 +165,38 @@ Hours are my estimates for focused work with Claude Code, not guarantees.
 - Test: every renderer key, point kind, consequence and trigger used by LOTO and Fire appears in a
   catalog. Every catalog entry is used by something (no fictional entries).
 - **Done when:** that test passes.
+
+**0c findings (3 Nov).**
+- 24 asset entries (LOTO 16, Fire 8). Ids are `module/renderer` because `panel` is a renderer key
+  in both modules and they are different components. Each entry also lists the objects that use
+  it and the points those objects host, copied from the loaded configs.
+- `worldKeys` were read from the renderer source: the renderer's own function plus any helper it
+  draws as a JSX tag (LOTO's ammeter inside `panel`, Fire's flames and smoke inside `panel`).
+  Every read goes through `W.*`; no renderer uses a literal key. So **LOTO's and Fire's key names
+  are the contract**: a generated module that reuses a renderer must seed those exact keys.
+- LOTO's four carriable parts (hasp, padlock, dangerTag, tester) are not drawn while
+  `carrying` holds their id, and the first three also vanish once fitted. They read
+  `carrying` as well as their own flag.
+- **Fire's `extinguisher` renderer takes its agent from the object id** (`extWater`, `extFoam`,
+  `extCo2`, `extPowder`); any other id draws water. A generated object using it must use one of
+  those ids.
+- **A point's `kind` and a tool's `useMode` are labels.** No code under `src/` reads either
+  (only the types and the Zod schema mention them). Behaviour comes from a point's `effect`,
+  `enabledWhen`, `visibleWhen` and the procedure. For Phase 2: "map step verbs to points by
+  affordance" can use kinds as a vocabulary, but the engine will not enforce it.
+- `useMode` values `instant`, `aim` and `probe` are declared and unused; whether the UI
+  supports `probe` is UNKNOWN. They sit under `declaredNotUsed`, so "every entry is used" still
+  holds for the rest.
+- `ViolationRule.consequence` is optional and defaults to `warning`. Fire's `out-of-order` and
+  `no-alarm-first` rely on that. The five pairs in use are arcFlash+fail, alarm+fail, alarm+warn,
+  warning+warn, warning+deduct.
+- The test (`src/spec/catalog/catalog.test.ts`, 14 tests) compares the catalogs with the real
+  configs both ways, and uses `Record<...>` tables so the compiler lists the engine's own unions.
+  Six deliberate catalog breakages were each caught.
+- Limits: `name`, `tags` and `notes` are hand-written. The test checks that each `worldKey`
+  exists in `initialWorld`, but not that the renderer still reads it, so a renderer that starts
+  reading a new key would not be caught. Environment props, ambient elements and audio are not
+  catalogued.
 
 ### 0d — Real numbers (≈1 h of your time, 0.5 h mine)
 - I write `docs/generator/MEASURE.md`: `npm run build`, record the `Deliverables:` sizes, open

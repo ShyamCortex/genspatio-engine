@@ -1,0 +1,358 @@
+{
+  "about": "Catalog of the renderers the Generator may reference. One entry per renderer key per module, built by reading the renderer source and the module configs. Checked by src/spec/catalog/catalog.test.ts: ids, objects, points (kind, object, offset) and affordances must match the real configs, and every worldKey must exist in that module's initialWorld. name, tags and notes are written by hand from the renderer code and its comments. worldKeys lists the world keys the renderer reads (following helpers it draws, e.g. the ammeter inside the LOTO panel); keys it compares to a value are explained in notes. affordances are the kinds of the points the renderer hosts (a point's kind is descriptive only; see interactions.json).",
+  "entries": [
+    {
+      "id": "loto/wall",
+      "renderer": "wall",
+      "module": "loto",
+      "name": "Electrical bay room",
+      "tags": ["room", "scenery"],
+      "affordances": [],
+      "worldKeys": [],
+      "objects": ["wall"],
+      "points": [],
+      "notes": [
+        "Authored in WORLD coordinates (its inner group cancels the object's anchor), so it keeps the layout's position; the module's bounds and colliders use the same numbers.",
+        "Draws the mesh partition's translucent panel; the partition's posts are environment props in config/environment.ts, not this renderer."
+      ]
+    },
+    {
+      "id": "loto/panel",
+      "renderer": "panel",
+      "module": "loto",
+      "name": "Motor control panel",
+      "tags": ["electrical", "panel"],
+      "affordances": [],
+      "worldKeys": ["energized", "motorRunning"],
+      "objects": ["panel"],
+      "points": [],
+      "notes": [
+        "Also draws the load ammeter, which reads motorRunning."
+      ]
+    },
+    {
+      "id": "loto/isolator",
+      "renderer": "isolator",
+      "module": "loto",
+      "name": "Main isolator",
+      "tags": ["electrical", "lockout-point"],
+      "affordances": ["lever", "target"],
+      "worldKeys": ["haspFitted", "isolatorOpen", "lockApplied", "tagged"],
+      "objects": ["isolator"],
+      "points": [
+        { "id": "isolatorHandle", "kind": "lever", "objectId": "isolator", "offset": [0, 0.02, 0.19] },
+        { "id": "haspTarget", "kind": "target", "objectId": "isolator", "offset": [0, -0.3, 0.17] },
+        { "id": "padlockTarget", "kind": "target", "objectId": "isolator", "offset": [0, -0.48, 0.17] },
+        { "id": "tagTarget", "kind": "target", "objectId": "isolator", "offset": [0.3, -0.38, 0.17] }
+      ]
+    },
+    {
+      "id": "loto/terminals",
+      "renderer": "terminals",
+      "module": "loto",
+      "name": "Incoming terminals",
+      "tags": ["electrical", "test-point"],
+      "affordances": ["terminal"],
+      "worldKeys": ["provenDead"],
+      "objects": ["terminals"],
+      "points": [
+        { "id": "panelTerminals", "kind": "terminal", "objectId": "terminals", "offset": [0, 0, 0.13] }
+      ]
+    },
+    {
+      "id": "loto/contactor",
+      "renderer": "contactor",
+      "module": "loto",
+      "name": "Contactor",
+      "tags": ["electrical"],
+      "affordances": ["target"],
+      "worldKeys": ["workDone"],
+      "objects": ["contactor"],
+      "points": [
+        { "id": "contactorTarget", "kind": "target", "objectId": "contactor", "offset": [0, 0, 0.14] }
+      ]
+    },
+    {
+      "id": "loto/buttonStation",
+      "renderer": "buttonStation",
+      "module": "loto",
+      "name": "Push-button station",
+      "tags": ["machine-control"],
+      "affordances": ["button"],
+      "worldKeys": ["motorRunning"],
+      "objects": ["buttonStation"],
+      "points": [
+        { "id": "stopButton", "kind": "button", "objectId": "buttonStation", "offset": [0.14, 0.04, 0.13] },
+        { "id": "startButton", "kind": "button", "objectId": "buttonStation", "offset": [-0.14, 0.04, 0.13] }
+      ]
+    },
+    {
+      "id": "loto/provingUnit",
+      "renderer": "provingUnit",
+      "module": "loto",
+      "name": "Proving unit (known live)",
+      "tags": ["test-equipment"],
+      "affordances": ["terminal"],
+      "worldKeys": ["testerProvedAfter", "testerProvedBefore"],
+      "objects": ["provingUnit"],
+      "points": [
+        { "id": "provingTerminals", "kind": "terminal", "objectId": "provingUnit", "offset": [0, -0.05, 0.13] }
+      ]
+    },
+    {
+      "id": "loto/motor",
+      "renderer": "motor",
+      "module": "loto",
+      "name": "Motor",
+      "tags": ["machine"],
+      "affordances": [],
+      "worldKeys": ["motorRunning"],
+      "objects": ["motor"],
+      "points": []
+    },
+    {
+      "id": "loto/load",
+      "renderer": "load",
+      "module": "loto",
+      "name": "Driven load and belt",
+      "tags": ["machine"],
+      "affordances": [],
+      "worldKeys": ["motorRunning"],
+      "objects": ["load"],
+      "points": [],
+      "notes": [
+        "The belt spans back to the motor, so this renderer knows the gap between the two; if one moves, the other and this constant move with it (renderer comment)."
+      ]
+    },
+    {
+      "id": "loto/noticeBoard",
+      "renderer": "noticeBoard",
+      "module": "loto",
+      "name": "Notice board",
+      "tags": ["signage"],
+      "affordances": ["button"],
+      "worldKeys": ["notified"],
+      "objects": ["noticeBoard"],
+      "points": [
+        { "id": "notice", "kind": "button", "objectId": "noticeBoard", "offset": [0, 0, 0.09] }
+      ]
+    },
+    {
+      "id": "loto/coworker",
+      "renderer": "coworker",
+      "module": "loto",
+      "name": "Co-worker figure",
+      "tags": ["person"],
+      "affordances": ["button"],
+      "worldKeys": ["reenergizedByOther"],
+      "objects": ["coworker"],
+      "points": [
+        { "id": "allClear", "kind": "button", "objectId": "coworker", "offset": [0, 1.5, 0.16] }
+      ],
+      "notes": [
+        "Deliberately abstract stylised figure (hard hat, hi-vis, no face), per the renderer's own comment."
+      ]
+    },
+    {
+      "id": "loto/shelf",
+      "renderer": "shelf",
+      "module": "loto",
+      "name": "Tool bench",
+      "tags": ["bench", "scenery"],
+      "affordances": [],
+      "worldKeys": [],
+      "objects": ["shelf"],
+      "points": []
+    },
+    {
+      "id": "loto/hasp",
+      "renderer": "hasp",
+      "module": "loto",
+      "name": "Lockout hasp",
+      "tags": ["lockout-device", "carriable"],
+      "affordances": ["pickup"],
+      "worldKeys": ["carrying", "haspFitted"],
+      "objects": ["hasp"],
+      "points": [
+        { "id": "haspPickup", "kind": "pickup", "objectId": "hasp", "offset": [0, 0.08, 0] }
+      ],
+      "notes": [
+        "Not drawn while the trainee carries it (carrying = 'hasp') or once it is fitted (haspFitted)."
+      ]
+    },
+    {
+      "id": "loto/padlock",
+      "renderer": "padlock",
+      "module": "loto",
+      "name": "Padlock",
+      "tags": ["lockout-device", "carriable"],
+      "affordances": ["pickup"],
+      "worldKeys": ["carrying", "lockApplied"],
+      "objects": ["padlock"],
+      "points": [
+        { "id": "padlockPickup", "kind": "pickup", "objectId": "padlock", "offset": [0, 0.08, 0] }
+      ],
+      "notes": [
+        "Not drawn while the trainee carries it (carrying = 'padlock') or once it is applied (lockApplied)."
+      ]
+    },
+    {
+      "id": "loto/dangerTag",
+      "renderer": "dangerTag",
+      "module": "loto",
+      "name": "Danger tag",
+      "tags": ["lockout-device", "carriable"],
+      "affordances": ["pickup"],
+      "worldKeys": ["carrying", "tagged"],
+      "objects": ["dangerTag"],
+      "points": [
+        { "id": "tagPickup", "kind": "pickup", "objectId": "dangerTag", "offset": [0, 0.07, 0] }
+      ],
+      "notes": [
+        "Not drawn while the trainee carries it (carrying = 'tag') or once it is hung (tagged)."
+      ]
+    },
+    {
+      "id": "loto/tester",
+      "renderer": "tester",
+      "module": "loto",
+      "name": "Two-probe voltage tester",
+      "tags": ["test-equipment", "carriable"],
+      "affordances": ["pickup"],
+      "worldKeys": ["carrying"],
+      "objects": ["tester"],
+      "points": [
+        { "id": "testerPickup", "kind": "pickup", "objectId": "tester", "offset": [0, 0.07, 0] }
+      ],
+      "notes": [
+        "Not drawn while the trainee carries it (carrying = 'tester')."
+      ]
+    },
+    {
+      "id": "fire-response/room",
+      "renderer": "room",
+      "module": "fire-response",
+      "name": "Fire-response hall",
+      "tags": ["room", "scenery"],
+      "affordances": ["lever", "target"],
+      "worldKeys": ["carrying", "discharging", "location", "pinPulled"],
+      "objects": ["room"],
+      "points": [
+        { "id": "pullPin", "kind": "lever", "objectId": "room", "offset": [0.1, 1.15, 0.4] },
+        { "id": "squeeze", "kind": "lever", "objectId": "room", "offset": [0.1, 0.95, 0.4] },
+        { "id": "atBench", "kind": "target", "objectId": "room", "offset": [-1.6, 0, 0.9] },
+        { "id": "atRack", "kind": "target", "objectId": "room", "offset": [2.5, 0, -0.9] },
+        { "id": "atAttack", "kind": "target", "objectId": "room", "offset": [-0.4, 0, 0.2] },
+        { "id": "atExit", "kind": "target", "objectId": "room", "offset": [3.1, 0, 1.9] },
+        { "id": "atFarSide", "kind": "target", "objectId": "room", "offset": [-3.3, 0, -0.9] }
+      ],
+      "notes": [
+        "Also draws the cylinder the trainee is holding (HeldExtinguisher), which reads carrying, location, discharging and pinPulled.",
+        "Hosts pullPin, squeeze and the five station-arrival points. Arrival points are dispatched by navigation and never drawn as hotspots (comment in config/ids.ts)."
+      ]
+    },
+    {
+      "id": "fire-response/workbench",
+      "renderer": "workbench",
+      "module": "fire-response",
+      "name": "Workbench",
+      "tags": ["bench", "scenery"],
+      "affordances": [],
+      "worldKeys": [],
+      "objects": ["workbench"],
+      "points": []
+    },
+    {
+      "id": "fire-response/panel",
+      "renderer": "panel",
+      "module": "fire-response",
+      "name": "Electrical panel",
+      "tags": ["electrical", "fire-source"],
+      "affordances": ["target"],
+      "worldKeys": ["beyondIncipient", "energized", "fireIntensity", "fireOut"],
+      "objects": ["panel"],
+      "points": [
+        { "id": "assessFire", "kind": "target", "objectId": "panel", "offset": [0, 0.25, 0.3] },
+        { "id": "aimBase", "kind": "target", "objectId": "panel", "offset": [0, -0.55, 0.28] },
+        { "id": "sweepArc", "kind": "target", "objectId": "panel", "offset": [0, -0.45, 0.32] },
+        { "id": "confirmOut", "kind": "target", "objectId": "panel", "offset": [0, 0, 0.32] }
+      ],
+      "notes": [
+        "Draws the flames, the flickering point light and the smoke from fireIntensity (renderer comment: the hero element).",
+        "Also reads the app-level reducedMotion preference (useAppStore), which is not a world key."
+      ]
+    },
+    {
+      "id": "fire-response/mainSwitch",
+      "renderer": "mainSwitch",
+      "module": "fire-response",
+      "name": "Main switch",
+      "tags": ["electrical"],
+      "affordances": ["lever"],
+      "worldKeys": ["isolated"],
+      "objects": ["mainSwitch"],
+      "points": [
+        { "id": "mainSwitchLever", "kind": "lever", "objectId": "mainSwitch", "offset": [0, 0, 0.14] }
+      ]
+    },
+    {
+      "id": "fire-response/rack",
+      "renderer": "rack",
+      "module": "fire-response",
+      "name": "Extinguisher rack",
+      "tags": ["storage"],
+      "affordances": ["target"],
+      "worldKeys": [],
+      "objects": ["rack"],
+      "points": [
+        { "id": "gauge", "kind": "target", "objectId": "rack", "offset": [0, -0.35, 0.3] }
+      ]
+    },
+    {
+      "id": "fire-response/extinguisher",
+      "renderer": "extinguisher",
+      "module": "fire-response",
+      "name": "Extinguisher cylinder",
+      "tags": ["carriable", "fire-fighting"],
+      "affordances": ["pickup"],
+      "worldKeys": ["carrying"],
+      "objects": ["extWater", "extFoam", "extCo2", "extPowder"],
+      "points": [
+        { "id": "pickWater", "kind": "pickup", "objectId": "extWater", "offset": [0, 0.35, 0.12] },
+        { "id": "pickFoam", "kind": "pickup", "objectId": "extFoam", "offset": [0, 0.35, 0.12] },
+        { "id": "pickCo2", "kind": "pickup", "objectId": "extCo2", "offset": [0, 0.35, 0.12] },
+        { "id": "pickPowder", "kind": "pickup", "objectId": "extPowder", "offset": [0, 0.35, 0.12] }
+      ],
+      "notes": [
+        "Which agent it is comes from the OBJECT ID (extWater, extFoam, extCo2, extPowder); any other object id is drawn as water.",
+        "Not drawn while the trainee is carrying its agent.",
+        "Several objects share this one renderer, one per agent."
+      ]
+    },
+    {
+      "id": "fire-response/callPoint",
+      "renderer": "callPoint",
+      "module": "fire-response",
+      "name": "Fire alarm call point",
+      "tags": ["alarm"],
+      "affordances": ["button"],
+      "worldKeys": ["alarmRaised"],
+      "objects": ["callPoint"],
+      "points": [
+        { "id": "callPoint", "kind": "button", "objectId": "callPoint", "offset": [0, 0, 0.09] },
+        { "id": "shout", "kind": "button", "objectId": "callPoint", "offset": [0, 0.55, 0.09] }
+      ]
+    },
+    {
+      "id": "fire-response/exitDoor",
+      "renderer": "exitDoor",
+      "module": "fire-response",
+      "name": "Emergency exit",
+      "tags": ["egress"],
+      "affordances": [],
+      "worldKeys": [],
+      "objects": ["exitDoor"],
+      "points": []
+    }
+  ]
+}

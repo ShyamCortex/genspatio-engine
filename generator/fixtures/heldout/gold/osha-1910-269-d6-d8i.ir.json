@@ -1,6 +1,6 @@
 {
   "gold_status": "REVIEWED",
-  "gold_note": "Hand-authored ground truth for 29 CFR 1910.269(d)(6)-(d)(8)(i)(E). Models power-utility LOTO. Judgement calls: (1) Notification comes before shutdown. (2) Dissipation of stored energy covers mechanical, hydraulic, and electrical types. (3) Grounding installation is explicitly an action step even though the current 3D engine room cannot execute grounding.",
+  "gold_note": "Hand-authored ground truth for 29 CFR 1910.269(d)(6)-(d)(8)(i)(E). Models power-utility LOTO. Judgement calls: (1) The saved text has no notice before shutdown. Its only notice is the release notice in (d)(7)(iii), captured as s8 (after the devices are removed, before restart). (2) Dissipation of stored energy covers mechanical, hydraulic, and electrical types. (3) Grounding is not in the saved text, so the gold has no grounding step or tool (gold covers only the saved fixture).",
   "title": "Electric Power Generation, Transmission, and Distribution: Hazardous Energy Control",
   "hazards": [
     {

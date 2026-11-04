@@ -1,0 +1,504 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-04",
+  "mode": "live",
+  "recordedAt": "2026-11-04T06:05:06.313Z",
+  "models": {
+    "requested": [
+      "anthropic/claude-sonnet-5.5"
+    ],
+    "served": [
+      "anthropic/claude-sonnet-5.5"
+    ]
+  },
+  "promptVersions": {
+    "extract": "extract-v1",
+    "compile": "compile-v1",
+    "repair": "repair-v1"
+  },
+  "cases": [
+    {
+      "id": "osha-appa",
+      "title": "OSHA 1910.147 Appendix A",
+      "split": "dev",
+      "goldStatus": "REVIEWED",
+      "extraction": {
+        "ok": true,
+        "issues": [],
+        "steps": 13,
+        "recall": 1,
+        "precision": 1,
+        "f1": 1,
+        "orderAgreement": 1,
+        "matched": 13,
+        "goldSteps": 13,
+        "missed": [],
+        "extra": [],
+        "quoteErrors": 0,
+        "quotesChecked": 22,
+        "goldQuoteErrors": 0,
+        "goldQuotesChecked": 23,
+        "spend": {
+          "calls": 1,
+          "promptTokens": 4192,
+          "completionTokens": 3881,
+          "costUsd": 0.047194,
+          "latencyMs": 21649
+        }
+      },
+      "compile": {
+        "ok": true,
+        "irSteps": 13,
+        "compiled": 7,
+        "flagged": 6,
+        "placedByRule": 7,
+        "placedBySearch": 0,
+        "spend": {
+          "calls": 4,
+          "promptTokens": 8068,
+          "completionTokens": 5083,
+          "costUsd": 0.066966,
+          "latencyMs": 31579
+        }
+      },
+      "validation": {
+        "status": "valid",
+        "retries": 0,
+        "checks": {
+          "schema": "pass",
+          "references": "pass",
+          "catalog": "pass",
+          "quotes": "pass",
+          "order": "pass",
+          "reachability": "pass",
+          "perfect-run": "pass",
+          "wrong-clicks": "pass"
+        },
+        "codeRepairs": [],
+        "remainingIssues": [],
+        "spend": {
+          "calls": 0,
+          "promptTokens": 0,
+          "completionTokens": 0,
+          "costUsd": 0,
+          "latencyMs": 0
+        }
+      },
+      "outcome": "valid",
+      "total": {
+        "calls": 5,
+        "promptTokens": 12260,
+        "completionTokens": 8964,
+        "costUsd": 0.11416,
+        "latencyMs": 53228
+      }
+    },
+    {
+      "id": "osha-333-b2",
+      "title": "OSHA 1910.333(b)(2) (held-out A)",
+      "split": "held-out",
+      "goldStatus": "REVIEWED",
+      "extraction": {
+        "ok": true,
+        "issues": [],
+        "steps": 13,
+        "recall": 1,
+        "precision": 0.6923076923076923,
+        "f1": 0.8181818181818181,
+        "orderAgreement": 1,
+        "matched": 9,
+        "goldSteps": 9,
+        "missed": [],
+        "extra": [
+          "s1",
+          "s6",
+          "s7",
+          "s8"
+        ],
+        "quoteErrors": 0,
+        "quotesChecked": 25,
+        "goldQuoteErrors": 0,
+        "goldQuotesChecked": 13,
+        "spend": {
+          "calls": 1,
+          "promptTokens": 4650,
+          "completionTokens": 5016,
+          "costUsd": 0.05946,
+          "latencyMs": 28356
+        }
+      },
+      "compile": {
+        "ok": true,
+        "irSteps": 13,
+        "compiled": 6,
+        "flagged": 7,
+        "placedByRule": 3,
+        "placedBySearch": 3,
+        "spend": {
+          "calls": 4,
+          "promptTokens": 8089,
+          "completionTokens": 5714,
+          "costUsd": 0.073318,
+          "latencyMs": 35290
+        }
+      },
+      "validation": {
+        "status": "valid",
+        "retries": 0,
+        "checks": {
+          "schema": "pass",
+          "references": "pass",
+          "catalog": "pass",
+          "quotes": "pass",
+          "order": "pass",
+          "reachability": "pass",
+          "perfect-run": "pass",
+          "wrong-clicks": "pass"
+        },
+        "codeRepairs": [],
+        "remainingIssues": [],
+        "spend": {
+          "calls": 0,
+          "promptTokens": 0,
+          "completionTokens": 0,
+          "costUsd": 0,
+          "latencyMs": 0
+        }
+      },
+      "outcome": "valid",
+      "total": {
+        "calls": 5,
+        "promptTokens": 12739,
+        "completionTokens": 10730,
+        "costUsd": 0.132778,
+        "latencyMs": 63646
+      }
+    },
+    {
+      "id": "osha-269-d6",
+      "title": "OSHA 1910.269(d)(6)-(d)(8)(i) (held-out B)",
+      "split": "held-out",
+      "goldStatus": "REVIEWED",
+      "extraction": {
+        "ok": true,
+        "issues": [],
+        "steps": 23,
+        "recall": 1,
+        "precision": 0.391304347826087,
+        "f1": 0.5625,
+        "orderAgreement": 1,
+        "matched": 9,
+        "goldSteps": 9,
+        "missed": [],
+        "extra": [
+          "s1",
+          "s5",
+          "s6",
+          "s7",
+          "s8",
+          "s10",
+          "s16",
+          "s17",
+          "s18",
+          "s19",
+          "s20",
+          "s21",
+          "s22",
+          "s23"
+        ],
+        "quoteErrors": 0,
+        "quotesChecked": 37,
+        "goldQuoteErrors": 0,
+        "goldQuotesChecked": 15,
+        "spend": {
+          "calls": 1,
+          "promptTokens": 4338,
+          "completionTokens": 7336,
+          "costUsd": 0.082036,
+          "latencyMs": 39802
+        }
+      },
+      "compile": {
+        "ok": true,
+        "irSteps": 23,
+        "compiled": 8,
+        "flagged": 15,
+        "placedByRule": 6,
+        "placedBySearch": 2,
+        "spend": {
+          "calls": 4,
+          "promptTokens": 9492,
+          "completionTokens": 7052,
+          "costUsd": 0.089504,
+          "latencyMs": 41188
+        }
+      },
+      "validation": {
+        "status": "valid",
+        "retries": 0,
+        "checks": {
+          "schema": "pass",
+          "references": "pass",
+          "catalog": "pass",
+          "quotes": "pass",
+          "order": "pass",
+          "reachability": "pass",
+          "perfect-run": "pass",
+          "wrong-clicks": "pass"
+        },
+        "codeRepairs": [],
+        "remainingIssues": [],
+        "spend": {
+          "calls": 0,
+          "promptTokens": 0,
+          "completionTokens": 0,
+          "costUsd": 0,
+          "latencyMs": 0
+        }
+      },
+      "outcome": "valid",
+      "total": {
+        "calls": 5,
+        "promptTokens": 13830,
+        "completionTokens": 14388,
+        "costUsd": 0.17154,
+        "latencyMs": 80990
+      }
+    },
+    {
+      "id": "osha-146-d",
+      "title": "OSHA 1910.146(d) entry items (held-out C)",
+      "split": "held-out",
+      "goldStatus": "REVIEWED",
+      "extraction": {
+        "ok": true,
+        "issues": [],
+        "steps": 12,
+        "recall": 0.7142857142857143,
+        "precision": 0.4166666666666667,
+        "f1": 0.5263157894736842,
+        "orderAgreement": 0.8,
+        "matched": 5,
+        "goldSteps": 7,
+        "missed": [
+          "s4",
+          "s5"
+        ],
+        "extra": [
+          "s1",
+          "s2",
+          "s7",
+          "s8",
+          "s10",
+          "s11",
+          "s12"
+        ],
+        "quoteErrors": 0,
+        "quotesChecked": 20,
+        "goldQuoteErrors": 0,
+        "goldQuotesChecked": 12,
+        "spend": {
+          "calls": 1,
+          "promptTokens": 3618,
+          "completionTokens": 3824,
+          "costUsd": 0.045476,
+          "latencyMs": 20545
+        }
+      },
+      "compile": {
+        "ok": true,
+        "irSteps": 12,
+        "compiled": 2,
+        "flagged": 10,
+        "placedByRule": 1,
+        "placedBySearch": 1,
+        "spend": {
+          "calls": 4,
+          "promptTokens": 6016,
+          "completionTokens": 2500,
+          "costUsd": 0.037032,
+          "latencyMs": 18148
+        }
+      },
+      "validation": {
+        "status": "valid",
+        "retries": 0,
+        "checks": {
+          "schema": "pass",
+          "references": "pass",
+          "catalog": "pass",
+          "quotes": "pass",
+          "order": "pass",
+          "reachability": "pass",
+          "perfect-run": "pass",
+          "wrong-clicks": "pass"
+        },
+        "codeRepairs": [],
+        "remainingIssues": [],
+        "spend": {
+          "calls": 0,
+          "promptTokens": 0,
+          "completionTokens": 0,
+          "costUsd": 0,
+          "latencyMs": 0
+        }
+      },
+      "outcome": "valid",
+      "total": {
+        "calls": 5,
+        "promptTokens": 9634,
+        "completionTokens": 6324,
+        "costUsd": 0.082508,
+        "latencyMs": 38693
+      }
+    }
+  ],
+  "control": {
+    "status": "valid",
+    "calls": 0
+  },
+  "plantBase": "the committed gen-osha-appa",
+  "planted": [
+    {
+      "kind": "missing-point",
+      "caught": true,
+      "caughtBy": [
+        "references"
+      ],
+      "status": "repaired",
+      "retries": 1,
+      "codeRepairs": [],
+      "ops": [
+        {
+          "op": "restore_point",
+          "target": "point isolatorHandle",
+          "applied": true
+        }
+      ],
+      "needsHumanBecause": [],
+      "spend": {
+        "calls": 1,
+        "promptTokens": 3832,
+        "completionTokens": 112,
+        "costUsd": 0.008784,
+        "latencyMs": 2005
+      }
+    },
+    {
+      "kind": "unreachable-step",
+      "caught": true,
+      "caughtBy": [
+        "reachability",
+        "perfect-run"
+      ],
+      "status": "repaired",
+      "retries": 1,
+      "codeRepairs": [],
+      "ops": [
+        {
+          "op": "restore_action",
+          "target": "step s5, action a-hasp-pick",
+          "applied": true
+        }
+      ],
+      "needsHumanBecause": [],
+      "spend": {
+        "calls": 1,
+        "promptTokens": 3912,
+        "completionTokens": 128,
+        "costUsd": 0.009104,
+        "latencyMs": 1983
+      }
+    },
+    {
+      "kind": "dangling-rule",
+      "caught": true,
+      "caughtBy": [
+        "references"
+      ],
+      "status": "repaired",
+      "retries": 1,
+      "codeRepairs": [],
+      "ops": [
+        {
+          "op": "remove_rule_ref",
+          "target": "step s7, rule no-lock-work",
+          "applied": true
+        }
+      ],
+      "needsHumanBecause": [],
+      "spend": {
+        "calls": 1,
+        "promptTokens": 3733,
+        "completionTokens": 123,
+        "costUsd": 0.008696,
+        "latencyMs": 2053
+      }
+    },
+    {
+      "kind": "silent-mistake",
+      "caught": true,
+      "caughtBy": [
+        "wrong-clicks"
+      ],
+      "status": "needs_human",
+      "retries": 2,
+      "codeRepairs": [],
+      "ops": [
+        {
+          "op": "restore_action",
+          "target": "step s12, action a-tag-remove",
+          "applied": true
+        }
+      ],
+      "needsHumanBecause": [],
+      "spend": {
+        "calls": 2,
+        "promptTokens": 9929,
+        "completionTokens": 2653,
+        "costUsd": 0.046388,
+        "latencyMs": 24712
+      }
+    },
+    {
+      "kind": "wrong-order",
+      "caught": true,
+      "caughtBy": [
+        "order"
+      ],
+      "status": "repaired",
+      "retries": 0,
+      "codeRepairs": [
+        "reorder_steps: s1, s3, s7, s4, s5, s12, s13 -> s1, s3, s4, s5, s7, s12, s13"
+      ],
+      "ops": [],
+      "needsHumanBecause": [],
+      "spend": {
+        "calls": 0,
+        "promptTokens": 0,
+        "completionTokens": 0,
+        "costUsd": 0,
+        "latencyMs": 0
+      }
+    }
+  ],
+  "summary": {
+    "sops": 4,
+    "outcomes": {
+      "valid": 4,
+      "repaired": 0,
+      "needs_human": 0,
+      "no_module": 0
+    },
+    "plantedCaught": 5,
+    "plantedTotal": 5,
+    "plantedEndedNeedsHuman": 1,
+    "total": {
+      "calls": 25,
+      "promptTokens": 69869,
+      "completionTokens": 43422,
+      "costUsd": 0.573958,
+      "latencyMs": 267310
+    }
+  }
+}

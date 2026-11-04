@@ -1,10 +1,125 @@
 {
-  "gold_status": "DRAFT",
-  "gold_note": "EMPTY. Held-out SOP for 29 CFR 1910.146(d), entry-procedure items. No steps, hazards, PPE, tools or checks are filled in. To be written by the owner by hand from the SOP text, following GOLD-RULES.md, BEFORE any model run. NOT yet reviewed by a human: not a right answer until the owner sets gold_status to REVIEWED.",
-  "title": "",
-  "hazards": [],
+  "gold_status": "REVIEWED",
+  "gold_note": "Hand-authored ground truth for 29 CFR 1910.146(d) entry procedure items (d)(3) and (d)(5). Judgement calls: (1) As established in GOLD-RULES.md, write actions down even if the 3D room cannot physically execute them (the gold models the SOP document, not the room). (2) Multi-gas testing order (oxygen -> flammables -> toxic) is captured as sequential action steps.",
+  "title": "Permit-Required Confined Spaces: Entry Procedure Items",
+  "hazards": [
+    {
+      "id": "h1",
+      "description": "Hazardous atmosphere in permit space causing injury or death.",
+      "source_quote": "atmospheric hazards"
+    },
+    {
+      "id": "h2",
+      "description": "Oxygen deficiency, flammable gases, or toxic air contaminants.",
+      "source_quote": "for oxygen, then for combustible gases and vapors, and then for toxic gases and vapors"
+    }
+  ],
   "ppe": [],
-  "tools": [],
-  "checks": [],
-  "steps": []
+  "tools": [
+    {
+      "id": "t1",
+      "name": "Barriers / pedestrian shields",
+      "purpose": "Shielding permit space openings from external hazards",
+      "source_quote": "barriers as necessary to protect entrants from external hazards"
+    },
+    {
+      "id": "t3",
+      "name": "Forced air ventilation system",
+      "purpose": "Purging and ventilating atmospheric hazards",
+      "source_quote": "Purging, inerting, flushing, or ventilating the permit space"
+    }
+  ],
+  "checks": [
+    {
+      "id": "c1",
+      "description": "Verify acceptable entry conditions are maintained throughout entry.",
+      "source_quote": "Verifying that conditions in the permit space are acceptable for entry throughout the duration of an authorized entry"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "order": 1,
+      "section": "Pre-entry isolation & barriers",
+      "verb": "isolate",
+      "action": "Isolate the permit space from incoming hazards.",
+      "source_quote": "Isolating the permit space",
+      "hazard_ids": ["h1"],
+      "ppe_ids": [],
+      "tool_ids": [],
+      "check_ids": []
+    },
+    {
+      "id": "s2",
+      "order": 2,
+      "section": "Pre-entry isolation & barriers",
+      "verb": "purge",
+      "action": "Purge, inert, flush, or ventilate the permit space to eliminate or control atmospheric hazards.",
+      "source_quote": "Purging, inerting, flushing, or ventilating the permit space as necessary to eliminate or control atmospheric hazards",
+      "hazard_ids": ["h1"],
+      "ppe_ids": [],
+      "tool_ids": ["t3"],
+      "check_ids": []
+    },
+    {
+      "id": "s3",
+      "order": 3,
+      "section": "Pre-entry isolation & barriers",
+      "verb": "install",
+      "action": "Provide pedestrian, vehicle, or other barriers to protect entrants from external hazards.",
+      "source_quote": "Providing pedestrian, vehicle, or other barriers as necessary to protect entrants from external hazards",
+      "hazard_ids": [],
+      "ppe_ids": [],
+      "tool_ids": ["t1"],
+      "check_ids": []
+    },
+    {
+      "id": "s4",
+      "order": 4,
+      "section": "Atmospheric testing",
+      "verb": "test",
+      "action": "Test internal atmosphere for oxygen content first.",
+      "source_quote": "test first for oxygen",
+      "hazard_ids": ["h2"],
+      "ppe_ids": [],
+      "tool_ids": [],
+      "check_ids": []
+    },
+    {
+      "id": "s5",
+      "order": 5,
+      "section": "Atmospheric testing",
+      "verb": "test",
+      "action": "Test internal atmosphere second for flammable gases and vapors.",
+      "source_quote": "then for combustible gases and vapors",
+      "hazard_ids": ["h2"],
+      "ppe_ids": [],
+      "tool_ids": [],
+      "check_ids": []
+    },
+    {
+      "id": "s6",
+      "order": 6,
+      "section": "Atmospheric testing",
+      "verb": "test",
+      "action": "Test internal atmosphere third for potential toxic air contaminants.",
+      "source_quote": "and then for toxic gases and vapors",
+      "hazard_ids": ["h2"],
+      "ppe_ids": [],
+      "tool_ids": [],
+      "check_ids": []
+    },
+    {
+      "id": "s7",
+      "order": 7,
+      "section": "Atmospheric testing",
+      "verb": "verify",
+      "action": "Verify that acceptable entry conditions are maintained throughout the entry.",
+      "source_quote": "Verifying that conditions in the permit space are acceptable for entry throughout the duration of an authorized entry",
+      "hazard_ids": ["h1"],
+      "ppe_ids": [],
+      "tool_ids": [],
+      "check_ids": ["c1"]
+    }
+  ]
 }

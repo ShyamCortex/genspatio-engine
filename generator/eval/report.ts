@@ -10,6 +10,12 @@
  * were being built, so they say the pipeline works on that SOP, not that it
  * generalises. A held-out SOP is one whose gold was written before its first
  * model run.
+ *
+ * The pass bar is not decided here. It was written down before any held-out
+ * model run, in generator/fixtures/heldout/GOLD-RULES.md section 4; `PASS_BAR`
+ * repeats its three numbers so the page can mark each SOP, and a test fails if
+ * the two disagree. A held-out result is marked against the bar and nothing
+ * else: no number below is adjusted, and nothing on the page moves the bar.
  */
 
 import { PLANT_DESCRIPTIONS } from '../validate/plant'
@@ -23,6 +29,36 @@ const tokens = (s: Spend) =>
   s.promptTokens === null || s.completionTokens === null ? 'not reported' : `${s.promptTokens.toLocaleString('en-US')} in / ${s.completionTokens.toLocaleString('en-US')} out`
 const cell = (s: string) => s.replace(/\|/g, '\\|').replace(/\n/g, ' ')
 const split = (c: CaseResult) => (c.split === 'dev' ? 'dev, not held out' : 'held out')
+
+/** GOLD-RULES.md section 4: step recall >= 0.90, step precision >= 0.90, quote errors exactly 0. */
+export const PASS_BAR = { recall: 0.9, precision: 0.9, quoteErrors: 0 } as const
+
+/** >= with a hair of float slack, so 9/10 and 18/20 count as 0.90. */
+const atLeast = (x: number | null, bar: number) => x !== null && x >= bar - 1e-9
+const mark = (ok: boolean) => (ok ? 'pass' : '**FAIL**')
+
+interface Counts {
+  matched: number
+  gold: number
+  extracted: number
+  quoteErrors: number
+  quotesChecked: number
+}
+/** The three numbers the bar judges, from one SOP's counts (or the sums over several). */
+function judge(n: Counts | null) {
+  const recall = n && n.gold > 0 ? n.matched / n.gold : null
+  const precision = n && n.extracted > 0 ? n.matched / n.extracted : null
+  const recallOk = atLeast(recall, PASS_BAR.recall)
+  const precisionOk = atLeast(precision, PASS_BAR.precision)
+  const quotesOk = n !== null && n.quoteErrors <= PASS_BAR.quoteErrors
+  return { recall, precision, recallOk, precisionOk, quotesOk, passed: recallOk && precisionOk && quotesOk }
+}
+const countsOf = (c: CaseResult): Counts | null =>
+  c.extraction.matched === null || c.extraction.goldSteps === null
+    ? null
+    : { matched: c.extraction.matched, gold: c.extraction.goldSteps, extracted: c.extraction.steps, quoteErrors: c.extraction.quoteErrors, quotesChecked: c.extraction.quotesChecked }
+const sum = (xs: Counts[]): Counts =>
+  xs.reduce((a, b) => ({ matched: a.matched + b.matched, gold: a.gold + b.gold, extracted: a.extracted + b.extracted, quoteErrors: a.quoteErrors + b.quoteErrors, quotesChecked: a.quotesChecked + b.quotesChecked }))
 
 export function renderMarkdown(r: EvalResults): string {
   const out: string[] = []
@@ -50,6 +86,76 @@ export function renderMarkdown(r: EvalResults): string {
     line()
   }
 
+  // ---- against the pass bar -------------------------------------------------
+  const bar = `step recall >= ${PASS_BAR.recall.toFixed(2)}, step precision >= ${PASS_BAR.precision.toFixed(2)}, quote errors exactly ${PASS_BAR.quoteErrors}`
+  const barRows = (cs: CaseResult[], pooledLabel: string | null) => {
+    row(['SOP', 'Gold', 'Step recall', 'Step precision', 'Quote errors', 'Verdict'])
+    row(['---', '---', '---', '---', '---', '---'])
+    for (const c of cs) {
+      const n = countsOf(c)
+      const j = judge(n)
+      row([
+        c.title,
+        c.goldStatus,
+        n ? `${pct(j.recall)} (${n.matched}/${n.gold}) ${mark(j.recallOk)}` : `n/a (no usable extraction) ${mark(false)}`,
+        n ? `${pct(j.precision)} (${n.matched}/${n.extracted}) ${mark(j.precisionOk)}` : `n/a ${mark(false)}`,
+        `${c.extraction.quoteErrors} of ${c.extraction.quotesChecked} ${mark(n !== null && j.quotesOk)}`,
+        n ? mark(j.passed) : '**FAIL**',
+      ])
+    }
+    if (pooledLabel !== null) {
+      const ns = cs.map(countsOf)
+      if (ns.every((n): n is Counts => n !== null)) {
+        const t = sum(ns)
+        const j = judge(t)
+        row([
+          pooledLabel,
+          '',
+          `${pct(j.recall)} (${t.matched}/${t.gold}) ${mark(j.recallOk)}`,
+          `${pct(j.precision)} (${t.matched}/${t.extracted}) ${mark(j.precisionOk)}`,
+          `${t.quoteErrors} of ${t.quotesChecked} ${mark(j.quotesOk)}`,
+          mark(j.passed),
+        ])
+      } else row([pooledLabel, '', 'n/a', 'n/a', 'n/a', '**FAIL** (a SOP has no usable extraction)'])
+    }
+  }
+  const heldCases = r.cases.filter((c) => c.split === 'held-out')
+  line('## Held-out results against the pass bar')
+  line()
+  if (heldCases.length === 0) {
+    line('No held-out SOP is in this table.')
+  } else {
+    line(
+      `Pass bar, written down before any held-out model run (\`generator/fixtures/heldout/GOLD-RULES.md\` section 4): ${bar}. ` +
+        `The total row adds the counts over the ${heldCases.length} held-out SOPs (matched steps over gold steps, matched over extracted, quote errors over quotes), so a SOP with more steps weighs more.`,
+    )
+    line()
+    barRows(heldCases, `Total, ${heldCases.length} held-out SOPs`)
+    line()
+    line(
+      '**All held-out SOPs are OSHA 29 CFR 1910 texts, like the dev SOP.** Their wording overlaps with it (lockout and tagout, energy isolating devices, authorized employees, verifying isolation), ' +
+        'and so do the verbs the compile step knows. "Held out" here means the gold was written and the pipeline fixed before the model saw them; it does not mean a different kind of document, so these numbers do not show how the pipeline does outside OSHA.',
+    )
+    const goldBad = heldCases.filter((c) => c.extraction.goldQuoteErrors > 0)
+    if (goldBad.length > 0) {
+      line()
+      line(
+        `**Gold entries the SOP text cannot support:** ${goldBad.map((c) => `${c.title}: ${c.extraction.goldQuoteErrors} of ${c.extraction.goldQuotesChecked} gold quotes are not in the SOP`).join('; ')}. ` +
+          'These are faults in the answer key, not in the model: a model that quotes only the SOP cannot match such an entry, so they lower recall and precision. They were not edited after the model ran.',
+      )
+    }
+  }
+  line()
+  const devAll = r.cases.filter((c) => c.split === 'dev')
+  if (devAll.length > 0) {
+    line('## Dev results (OSHA 1910.147 Appendix A), kept apart')
+    line()
+    line(`Marked against the same bar for comparison only. **These do not count as held-out evidence**: the SOP and its gold were in front of the author while the pipeline was built.`)
+    line()
+    barRows(devAll, null)
+    line()
+  }
+
   // ---- per SOP -------------------------------------------------------------
   line('## Per SOP')
   line()
@@ -65,6 +171,7 @@ export function renderMarkdown(r: EvalResults): string {
     ['Gold steps missed', (c) => c.extraction.missed.join(', ') || 'none'],
     ['Extracted steps matching nothing', (c) => c.extraction.extra.join(', ') || 'none'],
     ['Quote errors (empty or not in the SOP)', (c) => `${c.extraction.quoteErrors} of ${c.extraction.quotesChecked}`],
+    ['Gold quotes not in the SOP (gold faults, not model errors)', (c) => `${c.extraction.goldQuoteErrors} of ${c.extraction.goldQuotesChecked}`],
     ['Steps compiled / flagged for a human / in IR', (c) => (c.compile?.ok ? `${c.compile.compiled} / ${c.compile.flagged} / ${c.compile.irSteps}` : 'no module')],
     ['Compiled by rule / by model suggestion', (c) => (c.compile?.ok ? `${c.compile.placedByRule} / ${c.compile.placedBySearch}` : 'n/a')],
     ['Validator result', (c) => c.validation?.status ?? c.outcome],

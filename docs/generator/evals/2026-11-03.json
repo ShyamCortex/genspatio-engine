@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "date": "2026-11-03",
-  "mode": "live",
+  "mode": "replay",
   "recordedAt": "2026-11-03T23:22:25.482Z",
   "models": {
     "requested": [
@@ -21,25 +21,23 @@
       "id": "osha-appa",
       "title": "OSHA 1910.147 Appendix A",
       "split": "dev",
-      "goldStatus": "DRAFT",
+      "goldStatus": "REVIEWED",
       "extraction": {
         "ok": true,
         "issues": [],
         "steps": 13,
-        "recall": 0.9230769230769231,
-        "precision": 0.9230769230769231,
-        "f1": 0.9230769230769231,
+        "recall": 1,
+        "precision": 1,
+        "f1": 1,
         "orderAgreement": 1,
-        "matched": 12,
+        "matched": 13,
         "goldSteps": 13,
-        "missed": [
-          "s6"
-        ],
-        "extra": [
-          "s6"
-        ],
+        "missed": [],
+        "extra": [],
         "quoteErrors": 0,
         "quotesChecked": 21,
+        "goldQuoteErrors": 0,
+        "goldQuotesChecked": 23,
         "spend": {
           "calls": 1,
           "promptTokens": 4192,

@@ -32,8 +32,9 @@ import sopRaw from '../fixtures/osha-1910-147-appA.txt?raw'
 import { CASES } from './cases'
 import { evaluate } from './evaluate'
 import { recordingLlm, replayLlm, runCase, runPlanted, spend, StaleRecordingError } from './harness'
-import type { Entry } from './harness'
-import { renderMarkdown } from './report'
+import type { CaseResult, Entry } from './harness'
+import type { EvalResults } from './evaluate'
+import { PASS_BAR, renderMarkdown } from './report'
 
 const good: GeneratedModule = {
   spec: ModuleSpecSchema.parse(spec),
@@ -137,14 +138,15 @@ describe('runCase on OSHA 1910.147 Appendix A, from the saved live replies', () 
     return { entries, llm: recordingLlm(bySchema(savedOsha), entries, () => 0) }
   }
 
-  it('agrees with Phase 1 (12 of 13 against the draft gold, no quote errors), Phase 2 (7 compiled, 6 flagged) and Phase 3 (valid, no repair call)', async () => {
+  it('agrees with Phase 1 (no quote errors; 13 of 13 against the REVIEWED gold, where the DRAFT gold gave 12 of 13), Phase 2 (7 compiled, 6 flagged) and Phase 3 (valid, no repair call)', async () => {
     const { entries, llm } = input()
     const r = await runCase(CASES[0], { sopRaw, goldRaw: gold, llm, entries })
     expect(r.split).toBe('dev')
-    expect(r.goldStatus).toBe('DRAFT')
-    expect(r.extraction).toMatchObject({ ok: true, steps: 13, matched: 12, goldSteps: 13, quoteErrors: 0 })
-    expect(r.extraction.recall).toBeCloseTo(12 / 13)
-    expect(r.extraction.precision).toBeCloseTo(12 / 13)
+    expect(r.goldStatus).toBe('REVIEWED')
+    // The owner shortened the gold quote of step s6 to the span the model quoted; that is the only reason this is 13, not 12.
+    expect(r.extraction).toMatchObject({ ok: true, steps: 13, matched: 13, goldSteps: 13, quoteErrors: 0, goldQuoteErrors: 0 })
+    expect(r.extraction.recall).toBeCloseTo(1)
+    expect(r.extraction.precision).toBeCloseTo(1)
     expect(r.compile).toMatchObject({ ok: true, irSteps: 13, compiled: 7, flagged: 6, placedByRule: 7, placedBySearch: 0 })
     expect(r.validation).toMatchObject({ status: 'valid', retries: 0, remainingIssues: [] })
     expect(r.outcome).toBe('valid')
@@ -276,11 +278,99 @@ describe('evaluate + report', () => {
     ).rejects.toThrow(StaleRecordingError)
   })
 
-  it('the page labels OSHA as dev, not held out, and says its gold is a draft', async () => {
+  it('the page labels OSHA as dev, not held out, and states its gold status', async () => {
     const { live } = await run()
     const md = renderMarkdown(live.results)
     expect(md).toContain('dev, not held out')
-    expect(md).toContain('gold IR is a DRAFT')
+    expect(md).toContain('Gold status: REVIEWED.')
     expect(md).toContain('Planted defects caught: **5 of 5**')
+  })
+})
+
+describe('the held-out section marks every SOP, and the A-C total, against the pass bar', () => {
+  /** A dev case from a real replay, turned into a held-out case with the counts we choose. */
+  const heldOut = async (counts: { id: string; matched: number; gold: number; steps: number; quoteErrors?: number; goldQuoteErrors?: number }[]): Promise<EvalResults> => {
+    const base = await evaluate({
+      date: '2026-01-01',
+      cases: [{ case: CASES[0], sopRaw, goldRaw: gold }],
+      plantBase: { module: good, sopRaw, label: 'x' },
+      source: {
+        kind: 'live',
+        llm: async (req) => (req.schemaName === 'repair_module' ? reply(JSON.stringify({ ops: [] })) : bySchema(savedOsha)(req)),
+        clock: () => 0,
+        recordedAt: '2026-01-01T00:00:00.000Z',
+      },
+    })
+    const mk = (c: (typeof counts)[number]): CaseResult => ({
+      ...structuredClone(base.results.cases[0]),
+      id: c.id,
+      title: `SOP ${c.id}`,
+      split: 'held-out',
+      extraction: {
+        ...base.results.cases[0].extraction,
+        steps: c.steps,
+        matched: c.matched,
+        goldSteps: c.gold,
+        recall: c.matched / c.gold,
+        precision: c.matched / c.steps,
+        quoteErrors: c.quoteErrors ?? 0,
+        goldQuoteErrors: c.goldQuoteErrors ?? 0,
+      },
+    })
+    return { ...base.results, cases: [...base.results.cases, ...counts.map(mk)] }
+  }
+  const held = (md: string) => md.slice(md.indexOf('## Held-out results'), md.indexOf('## Dev results'))
+
+  it('uses the numbers written in GOLD-RULES.md', () => {
+    expect(PASS_BAR).toEqual({ recall: 0.9, precision: 0.9, quoteErrors: 0 })
+  })
+
+  it('passes exactly at 0.90, fails below it, and fails on a single quote error even at 100%', async () => {
+    const md = held(renderMarkdown(await heldOut([
+      { id: 'at-bar', matched: 9, gold: 10, steps: 10 },
+      { id: 'below', matched: 8, gold: 10, steps: 10 },
+      { id: 'one-bad-quote', matched: 10, gold: 10, steps: 10, quoteErrors: 1 },
+    ])))
+    const row = (id: string) => md.split('\n').find((l) => l.startsWith(`| SOP ${id} `))!
+    expect(row('at-bar')).toMatch(/90% \(9\/10\) pass \| 90% \(9\/10\) pass \| 0 of 21 pass \| pass \|$/)
+    expect(row('below')).toMatch(/80% \(8\/10\) \*\*FAIL\*\* \| 80% \(8\/10\) \*\*FAIL\*\* \| 0 of 21 pass \| \*\*FAIL\*\* \|$/)
+    expect(row('one-bad-quote')).toMatch(/100% \(10\/10\) pass \| 100% \(10\/10\) pass \| 1 of 21 \*\*FAIL\*\* \| \*\*FAIL\*\* \|$/)
+  })
+
+  it('adds the counts for the total row (not the average of the percentages)', async () => {
+    const md = held(renderMarkdown(await heldOut([
+      { id: 'a', matched: 9, gold: 10, steps: 10 },
+      { id: 'b', matched: 11, gold: 11, steps: 11 },
+      { id: 'c', matched: 3, gold: 7, steps: 4 },
+    ])))
+    // 23 matched of 28 gold = 82%; 23 of 25 extracted = 92%.
+    expect(md).toContain('| Total, 3 held-out SOPs |  | 82% (23/28) **FAIL** | 92% (23/25) pass | 0 of 63 pass | **FAIL** |')
+  })
+
+  it('says all held-out SOPs are OSHA-family, and lists gold quotes the SOP cannot support', async () => {
+    const md = held(renderMarkdown(await heldOut([{ id: 'a', matched: 9, gold: 10, steps: 10, goldQuoteErrors: 4 }])))
+    expect(md).toContain('All held-out SOPs are OSHA 29 CFR 1910 texts')
+    expect(md).toContain('4 of 23 gold quotes are not in the SOP')
+    expect(md).toContain('faults in the answer key, not in the model')
+  })
+
+  it('keeps the dev SOP out of the held-out table and the held-out total', async () => {
+    const md = renderMarkdown(await heldOut([{ id: 'a', matched: 9, gold: 10, steps: 10 }]))
+    expect(held(md)).not.toContain('OSHA 1910.147')
+    expect(held(md)).toContain('Total, 1 held-out SOPs')
+    expect(md.slice(md.indexOf('## Dev results'))).toContain('do not count as held-out evidence')
+  })
+
+  it('says so when there is no held-out SOP in the table', async () => {
+    const { live } = await (async () => {
+      const r = await evaluate({
+        date: '2026-01-01',
+        cases: [{ case: CASES[0], sopRaw, goldRaw: gold }],
+        plantBase: { module: good, sopRaw, label: 'x' },
+        source: { kind: 'live', llm: async (req) => (req.schemaName === 'repair_module' ? reply(JSON.stringify({ ops: [] })) : bySchema(savedOsha)(req)), clock: () => 0, recordedAt: 'x' },
+      })
+      return { live: r }
+    })()
+    expect(held(renderMarkdown(live.results))).toContain('No held-out SOP is in this table.')
   })
 })

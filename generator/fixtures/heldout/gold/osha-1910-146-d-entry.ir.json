@@ -6,7 +6,7 @@
     {
       "id": "h1",
       "description": "Hazardous atmosphere in permit space causing injury or death.",
-      "source_quote": "hazards of the permit space"
+      "source_quote": "atmospheric hazards"
     },
     {
       "id": "h2",
@@ -21,12 +21,6 @@
       "name": "Barriers / pedestrian shields",
       "purpose": "Shielding permit space openings from external hazards",
       "source_quote": "barriers as necessary to protect entrants from external hazards"
-    },
-    {
-      "id": "t2",
-      "name": "Calibrated direct-reading air test instrument",
-      "purpose": "Testing internal atmosphere of the permit space",
-      "source_quote": "calibrated direct-reading instrument"
     },
     {
       "id": "t3",
@@ -84,11 +78,11 @@
       "order": 4,
       "section": "Atmospheric testing",
       "verb": "test",
-      "action": "Test internal atmosphere with a calibrated direct-reading instrument for oxygen content first.",
+      "action": "Test internal atmosphere for oxygen content first.",
       "source_quote": "test first for oxygen",
       "hazard_ids": ["h2"],
       "ppe_ids": [],
-      "tool_ids": ["t2"],
+      "tool_ids": [],
       "check_ids": []
     },
     {
@@ -100,7 +94,7 @@
       "source_quote": "then for combustible gases and vapors",
       "hazard_ids": ["h2"],
       "ppe_ids": [],
-      "tool_ids": ["t2"],
+      "tool_ids": [],
       "check_ids": []
     },
     {
@@ -112,7 +106,7 @@
       "source_quote": "and then for toxic gases and vapors",
       "hazard_ids": ["h2"],
       "ppe_ids": [],
-      "tool_ids": ["t2"],
+      "tool_ids": [],
       "check_ids": []
     },
     {

@@ -54,3 +54,4 @@ Set prior to running model benchmarks against held-out datasets:
   is seen. The report (`generator/eval/report.ts`) marks every held-out SOP, and the A to C total,
   against the bar in section 4.
 - Provenance: Gold covers only the text in the saved fixture. Step selection by Shyam; quote text aligned to the fixture by Claude Code before any model run; reviewed by Shyam.
+- B s10: the file lists the notice before the removal paragraph, but the notice happens after removal; gold keeps file order. (In the renumbered gold this step is s8.)

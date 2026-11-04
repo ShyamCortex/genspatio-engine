@@ -6,7 +6,7 @@
     {
       "id": "h1",
       "description": "Hazardous energy release during servicing or maintenance.",
-      "source_quote": "the unexpected energization or start-up of the machine or equipment or release of stored energy could cause injury"
+      "source_quote": "all potentially hazardous stored or residual energy"
     },
     {
       "id": "h2",
@@ -21,12 +21,6 @@
       "name": "Lockout / Tagout device",
       "purpose": "Affixing to energy isolating devices",
       "source_quote": "Lockout or tagout devices shall be affixed to each energy isolating device"
-    },
-    {
-      "id": "t2",
-      "name": "Protective grounds",
-      "purpose": "Grounding electrical energy carrying parts",
-      "source_quote": "protective grounds shall be installed"
     }
   ],
   "checks": [
@@ -51,18 +45,6 @@
       "id": "s1",
       "order": 1,
       "section": "Application of control",
-      "verb": "notify",
-      "action": "Notify affected employees before applying energy control devices.",
-      "source_quote": "Notification shall be given to affected employees before controls are applied",
-      "hazard_ids": [],
-      "ppe_ids": [],
-      "tool_ids": [],
-      "check_ids": []
-    },
-    {
-      "id": "s2",
-      "order": 2,
-      "section": "Application of control",
       "verb": "shut down",
       "action": "Shut down the machine or equipment using normal stopping procedures.",
       "source_quote": "The machine or equipment shall be turned off or shut down using the procedures established for the machine or equipment.",
@@ -72,8 +54,8 @@
       "check_ids": []
     },
     {
-      "id": "s3",
-      "order": 3,
+      "id": "s2",
+      "order": 2,
       "section": "Application of control",
       "verb": "isolate",
       "action": "Operate all energy isolating devices to completely isolate the equipment from its energy sources.",
@@ -84,8 +66,8 @@
       "check_ids": []
     },
     {
-      "id": "s4",
-      "order": 4,
+      "id": "s3",
+      "order": 3,
       "section": "Application of control",
       "verb": "affix",
       "action": "Affix lockout or tagout devices to each energy isolating device by authorized employees.",
@@ -96,8 +78,8 @@
       "check_ids": []
     },
     {
-      "id": "s5",
-      "order": 5,
+      "id": "s4",
+      "order": 4,
       "section": "Application of control",
       "verb": "dissipate",
       "action": "Relieve, disconnect, or restrain all potentially hazardous stored or residual energy.",
@@ -108,20 +90,8 @@
       "check_ids": []
     },
     {
-      "id": "s6",
-      "order": 6,
-      "section": "Application of control",
-      "verb": "ground",
-      "action": "Install protective grounds on lines or equipment that could present an electrical hazard.",
-      "source_quote": "protective grounds shall be installed",
-      "hazard_ids": ["h1"],
-      "ppe_ids": [],
-      "tool_ids": ["t2"],
-      "check_ids": []
-    },
-    {
-      "id": "s7",
-      "order": 7,
+      "id": "s5",
+      "order": 5,
       "section": "Application of control",
       "verb": "verify",
       "action": "Verify that isolation and de-energization have been accomplished prior to starting work.",
@@ -132,8 +102,8 @@
       "check_ids": ["c1"]
     },
     {
-      "id": "s8",
-      "order": 8,
+      "id": "s6",
+      "order": 6,
       "section": "Release from lockout/tagout",
       "verb": "inspect",
       "action": "Inspect the work area to verify nonessential items are removed and equipment components are intact.",
@@ -144,8 +114,8 @@
       "check_ids": ["c2"]
     },
     {
-      "id": "s9",
-      "order": 9,
+      "id": "s7",
+      "order": 7,
       "section": "Release from lockout/tagout",
       "verb": "check",
       "action": "Check the work area to verify that all employees have been safely positioned or removed.",
@@ -156,11 +126,11 @@
       "check_ids": ["c3"]
     },
     {
-      "id": "s10",
-      "order": 10,
+      "id": "s8",
+      "order": 8,
       "section": "Release from lockout/tagout",
       "verb": "notify",
-      "action": "Notify affected employees before lockout or tagout devices are removed and before starting equipment.",
+      "action": "Notify affected employees after the devices are removed and before the equipment is started.",
       "source_quote": "affected employees shall be notified that the lockout or tagout devices have been removed",
       "hazard_ids": [],
       "ppe_ids": [],
@@ -168,8 +138,8 @@
       "check_ids": []
     },
     {
-      "id": "s11",
-      "order": 11,
+      "id": "s9",
+      "order": 9,
       "section": "Release from lockout/tagout",
       "verb": "remove",
       "action": "Remove each lockout or tagout device by the authorized employee who applied it.",

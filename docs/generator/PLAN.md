@@ -16,7 +16,7 @@ Target: about 47 focused hours, done by **12 Nov 2026**. Based on `docs/generato
 | 2 Compile | **done 3 Nov** | `phase-2-compile` | merged as PR #6 (`c3600ff`) | 723/723 tests (was 681); typecheck clean; CI green (PR and `main`); live OSHA compile OK ($0.0667, 4 calls), module `gen-osha-appa` plays end to end: 7 of 13 steps compiled, 6 flagged for a human. `@types/node` added, `node-shim.d.ts` removed. See "2 findings" |
 | 3 Validate + retry | **done 3 Nov** | `phase-3-validate` | merged as PR #8 (`65f7382`) | 745/745 tests (was 723); typecheck clean; seven checks incl. the 0b perfect trainee; live demo: planted unreachable step repaired on the first retry ($0.009014, 1 call), back to exactly the committed spec. Validation does NOT catch a physically unsafe order (verify before isolate passes). See "3 findings" |
 | 4 Evals | **Part A done 3 Nov (order-repair policy added 3 Nov); Part B done 4 Nov: golds final, one live run on A, B, C. Held-out FAILS the pass bar (precision 48% pooled; recall 92% pooled, C 71%).** See "4 Part B results" | `phase-4-evals` (Part A), then `claude/zealous-heisenberg-5k4bdv` (policy + held-out files) | PR #9 merged; follow-up see PR | 804/804 tests (was 778); typecheck clean. Order is fixed by code, never the model; any repair that removes a compiled step ends `needs_human`; key loader works with no `.env`. Held-out A, B, C fetched into `generator/fixtures/heldout/` with empty DRAFT golds and a `GOLD-RULES.md` with a TODO for the quote-span rule. No model run on them. Table re-recorded live once. See "4 findings (Part A)" and "4 follow-up" |
-| 5 Review + polish | not started | `phase-5-polish` | — | |
+| 5 Review + polish | **partly done 4 Nov: docs only.** `generator/README.md` and `docs/generator/CASE-STUDY.md` written. **Not done:** Langfuse tracing, expert review page, `DEMO.md`. See "5 findings" | `claude/adoring-dijkstra-pnhiow` (from `main` at `d2db87b`) | see PR | 810/810 tests before and after (no code changed); typecheck clean. No prompt, scorer, threshold, verb table or gold file touched. "A stranger understands it" was **not** tested on a stranger |
 
 ---
 
@@ -488,6 +488,13 @@ is still a DRAFT.
 - Langfuse tracing around extract/compile/validate (keys in `.env`).
 - README section with a pipeline diagram, `docs/generator/DEMO.md` 2-minute script.
 - **Done when:** a stranger understands it from the README.
+
+**5 findings (4 Nov).** Scope was set by the owner: write the README and the case study, change nothing else.
+- **Written:** `generator/README.md` (what it does, Mermaid diagram, offline and live commands, dev table and held-out table with the failing verdicts as they are, error-analysis summary linking to `error-analysis.md`, known limits, a "How I built this" section marked DRAFT for the owner) and `docs/generator/CASE-STUDY.md` (one page: problem, approach, three decisions, results, the failure, next steps). All numbers were copied from `docs/generator/evals/2026-11-04.md` and `error-analysis.md`.
+- **Not done, on purpose:** Langfuse tracing (needs API keys and a new package, which needs your approval first), the dev-only expert review page (cut second per Risks), `docs/generator/DEMO.md`. No live model call was made in this phase.
+- **Commands in the README were run** offline: `validate` on the committed module (valid, 100/100), `validate --plant wrong-order` (repaired by code, identical to committed), `compare` (13/13), and the eval replay. The live commands (`extract`, `compile`, `eval --live`) were **not** run.
+- **Found while checking:** `npx vite-node generator/eval/run.ts` (replay) overwrites the committed table for today's date with the label "replay" (one line; numbers unchanged; `committed.test.ts` still passes). The README says so and how to undo it. Not changed in code.
+- **Open decision, not touched:** whether the repo becomes public. Nothing about visibility was changed.
 
 **Total ≈ 47 h** (S 1.5 · 0a 6 · 0b 3 · 0c 3 · 0d 1 · 1 6 · 2 8 · 3 6 · 4 7 · 5 6).
 

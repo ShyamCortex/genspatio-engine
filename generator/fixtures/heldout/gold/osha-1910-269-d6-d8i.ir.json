@@ -20,7 +20,7 @@
       "id": "t1",
       "name": "Lockout / Tagout device",
       "purpose": "Affixing to energy isolating devices",
-      "source_quote": "lockout or tagout devices shall be affixed to each energy isolating device"
+      "source_quote": "Lockout or tagout devices shall be affixed to each energy isolating device"
     },
     {
       "id": "t2",
@@ -33,17 +33,17 @@
     {
       "id": "c1",
       "description": "Verification of isolation before starting work.",
-      "source_quote": "verify that isolation and deenergization of the machine or equipment have been accomplished"
+      "source_quote": "verify that isolation and deenergizing of the machine or equipment have been accomplished"
     },
     {
       "id": "c2",
       "description": "Check machine/equipment for intact components and removed nonessential items prior to restore.",
-      "source_quote": "inspect the work area to ensure that nonessential items have been removed and that machine or equipment components are operationally intact"
+      "source_quote": "The work area shall be inspected to ensure that nonessential items have been removed and that machine or equipment components are operationally intact"
     },
     {
       "id": "c3",
       "description": "Check that employees are safely positioned outside the hazard area.",
-      "source_quote": "check the work area to ensure that all employees have been safely positioned or removed"
+      "source_quote": "The work area shall be checked to ensure that all employees have been safely positioned or removed"
     }
   ],
   "steps": [
@@ -77,7 +77,7 @@
       "section": "Application of control",
       "verb": "isolate",
       "action": "Operate all energy isolating devices to completely isolate the equipment from its energy sources.",
-      "source_quote": "All energy isolating devices that are needed to control the energy to the machine or equipment shall be physically located and operated in such a manner as to isolate the machine or equipment from the energy source",
+      "source_quote": "All energy isolating devices that are needed to control the energy to the machine or equipment shall be physically located and operated in such a manner as to isolate the machine or equipment from energy sources",
       "hazard_ids": ["h1"],
       "ppe_ids": [],
       "tool_ids": [],
@@ -101,7 +101,7 @@
       "section": "Application of control",
       "verb": "dissipate",
       "action": "Relieve, disconnect, or restrain all potentially hazardous stored or residual energy.",
-      "source_quote": "all potentially hazardous stored or residual energy shall be relieved, disconnected, restrained, and otherwise rendered safe",
+      "source_quote": "all potentially hazardous stored or residual energy shall be relieved, disconnected, restrained, or otherwise rendered safe",
       "hazard_ids": ["h2"],
       "ppe_ids": [],
       "tool_ids": [],
@@ -125,7 +125,7 @@
       "section": "Application of control",
       "verb": "verify",
       "action": "Verify that isolation and de-energization have been accomplished prior to starting work.",
-      "source_quote": "verify that isolation and deenergization of the machine or equipment have been accomplished",
+      "source_quote": "verify that isolation and deenergizing of the machine or equipment have been accomplished",
       "hazard_ids": [],
       "ppe_ids": [],
       "tool_ids": [],
@@ -137,7 +137,7 @@
       "section": "Release from lockout/tagout",
       "verb": "inspect",
       "action": "Inspect the work area to verify nonessential items are removed and equipment components are intact.",
-      "source_quote": "inspect the work area to ensure that nonessential items have been removed and that machine or equipment components are operationally intact",
+      "source_quote": "The work area shall be inspected to ensure that nonessential items have been removed and that machine or equipment components are operationally intact",
       "hazard_ids": [],
       "ppe_ids": [],
       "tool_ids": [],
@@ -149,7 +149,7 @@
       "section": "Release from lockout/tagout",
       "verb": "check",
       "action": "Check the work area to verify that all employees have been safely positioned or removed.",
-      "source_quote": "check the work area to ensure that all employees have been safely positioned or removed",
+      "source_quote": "The work area shall be checked to ensure that all employees have been safely positioned or removed",
       "hazard_ids": [],
       "ppe_ids": [],
       "tool_ids": [],
@@ -161,7 +161,7 @@
       "section": "Release from lockout/tagout",
       "verb": "notify",
       "action": "Notify affected employees before lockout or tagout devices are removed and before starting equipment.",
-      "source_quote": "notify affected employees that the lockout or tagout devices are to be removed",
+      "source_quote": "affected employees shall be notified that the lockout or tagout devices have been removed",
       "hazard_ids": [],
       "ppe_ids": [],
       "tool_ids": [],
@@ -173,7 +173,7 @@
       "section": "Release from lockout/tagout",
       "verb": "remove",
       "action": "Remove each lockout or tagout device by the authorized employee who applied it.",
-      "source_quote": "Each lockout or tagout device shall be removed from each energy isolating device by the employee who applied the device",
+      "source_quote": "Each lockout or tagout device shall be removed from each energy isolating device by the authorized employee who applied the lockout or tagout device",
       "hazard_ids": [],
       "ppe_ids": [],
       "tool_ids": ["t1"],

@@ -26,7 +26,7 @@
       "id": "t2",
       "name": "Test instrument / voltmeter",
       "purpose": "Verifying that circuit elements and electrical parts are de-energized",
-      "source_quote": "use test equipment to test the circuit elements and electrical parts of equipment for voltage"
+      "source_quote": "use test equipment to test the circuit elements and electrical parts of equipment to which employees will be exposed"
     }
   ],
   "checks": [
@@ -38,7 +38,7 @@
     {
       "id": "c2",
       "description": "Visual determination that employees are clear of energized parts.",
-      "source_quote": "visually determine that all employees are clear of the electric circuits and equipment"
+      "source_quote": "a visual determination that all employees are clear of the circuits and equipment"
     }
   ],
   "steps": [
@@ -84,7 +84,7 @@
       "section": "De-energizing",
       "verb": "block",
       "action": "Block or mechanically lock parts that could move under stored non-electrical energy.",
-      "source_quote": "block or relieve stored mechanical energy",
+      "source_quote": "Stored non-electrical energy in devices that could reenergize electric circuit parts shall be blocked or relieved",
       "hazard_ids": [],
       "ppe_ids": [],
       "tool_ids": [],
@@ -96,7 +96,7 @@
       "section": "Application of locks and tags",
       "verb": "apply",
       "action": "Place a lock and a tag on each disconnecting means used to de-energize the circuit.",
-      "source_quote": "A lock and a tag shall be placed on each disconnecting means used to de-energize circuits and equipment",
+      "source_quote": "A lock and a tag shall be placed on each disconnecting means used to deenergize circuits and equipment",
       "hazard_ids": ["h2"],
       "ppe_ids": [],
       "tool_ids": ["t1"],
@@ -108,7 +108,7 @@
       "section": "Verification of de-energized condition",
       "verb": "test",
       "action": "Use test equipment to test circuit elements and electrical parts for voltage.",
-      "source_quote": "use test equipment to test the circuit elements and electrical parts of equipment for voltage",
+      "source_quote": "use test equipment to test the circuit elements and electrical parts of equipment to which employees will be exposed",
       "hazard_ids": ["h1"],
       "ppe_ids": [],
       "tool_ids": ["t2"],
@@ -144,7 +144,7 @@
       "section": "Re-energizing",
       "verb": "warn",
       "action": "Warn affected employees to stay clear of the circuits and equipment.",
-      "source_quote": "Employees exposed to the hazards associated with re-energizing the circuit or equipment shall be warned to stay clear",
+      "source_quote": "Employees exposed to the hazards associated with reenergizing the circuit or equipment shall be warned to stay clear",
       "hazard_ids": [],
       "ppe_ids": [],
       "tool_ids": [],
@@ -168,7 +168,7 @@
       "section": "Re-energizing",
       "verb": "verify",
       "action": "Visually verify that all employees are clear before re-energizing.",
-      "source_quote": "visually determine that all employees are clear of the electric circuits and equipment",
+      "source_quote": "a visual determination that all employees are clear of the circuits and equipment",
       "hazard_ids": [],
       "ppe_ids": [],
       "tool_ids": [],

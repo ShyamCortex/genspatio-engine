@@ -11,7 +11,7 @@
     {
       "id": "h2",
       "description": "Oxygen deficiency, flammable gases, or toxic air contaminants.",
-      "source_quote": "oxygen content, flammable gases and vapors, and potential toxic air contaminants"
+      "source_quote": "for oxygen, then for combustible gases and vapors, and then for toxic gases and vapors"
     }
   ],
   "ppe": [],
@@ -39,7 +39,7 @@
     {
       "id": "c1",
       "description": "Verify acceptable entry conditions are maintained throughout entry.",
-      "source_quote": "Verify that conditions in the permit space are acceptable for entry throughout the duration of an authorized entry"
+      "source_quote": "Verifying that conditions in the permit space are acceptable for entry throughout the duration of an authorized entry"
     }
   ],
   "steps": [
@@ -85,7 +85,7 @@
       "section": "Atmospheric testing",
       "verb": "test",
       "action": "Test internal atmosphere with a calibrated direct-reading instrument for oxygen content first.",
-      "source_quote": "Oxygen content",
+      "source_quote": "test first for oxygen",
       "hazard_ids": ["h2"],
       "ppe_ids": [],
       "tool_ids": ["t2"],
@@ -97,7 +97,7 @@
       "section": "Atmospheric testing",
       "verb": "test",
       "action": "Test internal atmosphere second for flammable gases and vapors.",
-      "source_quote": "Flammable gases and vapors",
+      "source_quote": "then for combustible gases and vapors",
       "hazard_ids": ["h2"],
       "ppe_ids": [],
       "tool_ids": ["t2"],
@@ -109,7 +109,7 @@
       "section": "Atmospheric testing",
       "verb": "test",
       "action": "Test internal atmosphere third for potential toxic air contaminants.",
-      "source_quote": "Potential toxic air contaminants",
+      "source_quote": "and then for toxic gases and vapors",
       "hazard_ids": ["h2"],
       "ppe_ids": [],
       "tool_ids": ["t2"],
@@ -121,7 +121,7 @@
       "section": "Atmospheric testing",
       "verb": "verify",
       "action": "Verify that acceptable entry conditions are maintained throughout the entry.",
-      "source_quote": "Verify that conditions in the permit space are acceptable for entry throughout the duration of an authorized entry",
+      "source_quote": "Verifying that conditions in the permit space are acceptable for entry throughout the duration of an authorized entry",
       "hazard_ids": ["h1"],
       "ppe_ids": [],
       "tool_ids": [],

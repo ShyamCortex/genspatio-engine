@@ -33,3 +33,7 @@ Not written yet. The owner adds them here (for example: what counts as a step, h
 - No model has been run on any of them. `generator/eval/cases.ts` lists only the OSHA 1910.147
   Appendix A case; a held-out SOP is added there only after its gold is written and marked
   `REVIEWED`.
+
+## 4. Provenance of the gold files
+
+Gold covers only the text in the saved fixture. Step selection by Shyam; quote text aligned to the fixture by Claude Code before any model run; reviewed by Shyam.

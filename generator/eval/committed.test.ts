@@ -25,7 +25,6 @@ import review from '../../src/modules/gen-osha-appa/review.json'
 import { ModuleSpecSchema } from '../../src/spec/schema'
 import type { Review } from '../compile/compile'
 import type { GeneratedModule } from '../validate/checks'
-import gold from '../fixtures/gold/osha-appA.ir.json'
 import sopRaw from '../fixtures/osha-1910-147-appA.txt?raw'
 import recording from './recordings/eval.json'
 import { CASES } from './cases'
@@ -51,7 +50,12 @@ describe(`the committed eval table (${newest})`, () => {
   it('is what the harness produces from the committed recording', async () => {
     const { results } = await evaluate({
       date: committed.date,
-      cases: [{ case: CASES[0], sopRaw, goldRaw: gold }],
+      // Every case in cases.ts that the recording holds a run for (a case added but not yet run live is not in it).
+      cases: CASES.filter((c) => (recording.runs as Record<string, unknown>)[`sop:${c.id}`]).map((c) => ({
+        case: c,
+        sopRaw: readFileSync(c.sopFile, 'utf8'),
+        goldRaw: JSON.parse(readFileSync(c.goldFile, 'utf8')),
+      })),
       plantBase: { module: good, sopRaw, label: 'the committed gen-osha-appa' },
       source: { kind: 'replay', recording: recording as unknown as Recording },
     })

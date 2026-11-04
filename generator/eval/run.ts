@@ -6,9 +6,10 @@
  *
  * Both write `docs/generator/evals/<date>.md` and `.json` (the date is today's,
  * or `--date YYYY-MM-DD`). `--live` also writes the recording the replay reads
- * (`generator/eval/recordings/eval.json`). A live run costs real money: roughly
- * 15 model calls on the one SOP in `cases.ts`, a few tenths of a dollar; the
- * report states the actual figure.
+ * (`generator/eval/recordings/eval.json`). A live run costs real money: one run
+ * of the pipeline per SOP in `cases.ts` plus the planted defects, a few tenths
+ * of a dollar; the report states the actual figure. A replay skips any case
+ * that has no recorded run yet and says so.
  *
  * The cases are in `cases.ts`. A case is only run once its SOP and gold files
  * exist, so adding an SOP to the list before its gold is written fails loudly
@@ -52,7 +53,13 @@ async function main() {
   for (const c of CASES) {
     for (const f of [c.sopFile, c.goldFile]) if (!existsSync(f)) throw new Error(`case ${c.id}: ${f} does not exist`)
   }
-  const cases = CASES.map((c) => ({ case: c, sopRaw: read(c.sopFile), goldRaw: readJson(c.goldFile) }))
+  // Live runs every case, each once. A replay can only run what was recorded: a case added to
+  // cases.ts but not yet run live is listed and skipped, never invented.
+  const recorded = live ? null : (readJson(RECORDING) as Recording)
+  const runnable = recorded ? CASES.filter((c) => recorded.runs[`sop:${c.id}`]) : CASES
+  const skipped = CASES.filter((c) => !runnable.includes(c))
+  if (skipped.length > 0) console.log(`not yet recorded (skipped in replay): ${skipped.map((c) => c.id).join(', ')}`)
+  const cases = runnable.map((c) => ({ case: c, sopRaw: read(c.sopFile), goldRaw: readJson(c.goldFile) }))
   const plantBase = { module: loadModule(PLANT_BASE.moduleId), sopRaw: read(PLANT_BASE.sopFile), label: PLANT_BASE.label }
 
   const { results, recording } = live
@@ -62,7 +69,7 @@ async function main() {
         plantBase,
         source: { kind: 'live', llm: llmFromEnv(), clock: () => performance.now(), recordedAt: now.toISOString() },
       })
-    : await evaluate({ date, cases, plantBase, source: { kind: 'replay', recording: readJson(RECORDING) as Recording } })
+    : await evaluate({ date, cases, plantBase, source: { kind: 'replay', recording: recorded! } })
 
   if (live) {
     mkdirSync('generator/eval/recordings', { recursive: true })

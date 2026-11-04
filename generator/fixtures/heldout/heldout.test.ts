@@ -1,15 +1,19 @@
 /**
  * Guards on the three held-out SOPs. They check that the files are what the PR
- * says they are, and that nothing has run a model on them. They do NOT say the
- * golds are right: the golds are empty on purpose, until the owner writes them.
+ * says they are (where they came from, what part of the regulation they hold),
+ * that each gold is a REVIEWED, non-empty IR the pipeline's own schema accepts,
+ * and that cases.ts lists the three as `held-out` with those files.
  *
- * Once a gold is filled in and marked REVIEWED, the "empty" test for that file
- * is the one to delete (the owner's edit), and the SOP can be added to
- * generator/eval/cases.ts as a `held-out` case.
+ * They do NOT say the golds are right. They cannot know whether the owner picked
+ * the right steps, and a gold quote that is not in the SOP text is a fault the
+ * eval report counts per SOP ("Gold quotes not in the SOP"), not one this test
+ * fails on.
  */
 import { describe, expect, it } from 'vitest'
 import { stripFixtureHeader } from '../../extract/extract'
+import { ProcedureIRSchema } from '../../extract/ir'
 import { CASES } from '../../eval/cases'
+import { PASS_BAR } from '../../eval/report'
 import osha from '../gold/osha-appA.ir.json'
 import goldA from './gold/osha-1910-333-b2.ir.json'
 import goldB from './gold/osha-1910-269-d6-d8i.ir.json'
@@ -43,21 +47,41 @@ describe.each(sops)('held-out SOP $name', ({ raw, gold, section, starts, ends, n
     expect(body.split('\n').every((l) => l.trim() !== '' && !l.startsWith('# '))).toBe(true)
   })
 
-  it('has an EMPTY gold file, same shape as the OSHA gold, still DRAFT', () => {
+  it('has a REVIEWED, non-empty gold file with the same shape as the OSHA gold, which the IR schema accepts', () => {
     expect(Object.keys(gold)).toEqual(Object.keys(osha))
-    expect(gold.gold_status).toBe('DRAFT')
-    expect(gold.gold_note).toMatch(/NOT yet reviewed/)
-    expect(gold).toMatchObject({ title: '', hazards: [], ppe: [], tools: [], checks: [], steps: [] })
+    expect(gold.gold_status).toBe('REVIEWED')
+    expect(gold.title).not.toBe('')
+    const ir = ProcedureIRSchema.parse(gold)
+    expect(ir.steps.length).toBeGreaterThan(0)
+    expect(ir.hazards.length).toBeGreaterThan(0)
+    expect(ir.steps.map((x) => x.id)).toEqual(ir.steps.map((_, i) => `s${i + 1}`))
+    // Every link a step makes points at something that exists.
+    const known = new Set([...ir.hazards, ...ir.ppe, ...ir.tools, ...ir.checks].map((x) => x.id))
+    for (const st of ir.steps) for (const id of [...st.hazard_ids, ...st.ppe_ids, ...st.tool_ids, ...st.check_ids]) expect(known.has(id)).toBe(true)
   })
 })
 
-describe('no model has been run on the held-out SOPs', () => {
-  it('the eval list holds only the dev SOP, and nothing in it points at the heldout folder', () => {
-    expect(CASES.map((c) => c.id)).toEqual(['osha-appa'])
-    expect(JSON.stringify(CASES)).not.toContain('heldout')
+describe('the eval list and the rules', () => {
+  it('lists the OSHA dev SOP, then A, B and C as held-out, each pointing at its own SOP and gold in this folder', () => {
+    expect(CASES.map((c) => [c.id, c.split])).toEqual([
+      ['osha-appa', 'dev'],
+      ['osha-333-b2', 'held-out'],
+      ['osha-269-d6', 'held-out'],
+      ['osha-146-d', 'held-out'],
+    ])
+    const held = CASES.filter((c) => c.split === 'held-out')
+    expect(held.map((c) => c.sopFile)).toEqual(['osha-1910-333-b2', 'osha-1910-269-d6-d8i', 'osha-1910-146-d-entry'].map((f) => `generator/fixtures/heldout/${f}.txt`))
+    expect(held.map((c) => c.goldFile)).toEqual(['osha-1910-333-b2', 'osha-1910-269-d6-d8i', 'osha-1910-146-d-entry'].map((f) => `generator/fixtures/heldout/gold/${f}.ir.json`))
+    expect(new Set(CASES.map((c) => c.moduleId)).size).toBe(CASES.length)
+    for (const c of CASES) expect(c.moduleId).toMatch(/^[a-z0-9-]+$/)
   })
 
-  it('GOLD-RULES.md exists and names all three golds', () => {
+  it('GOLD-RULES.md names all three golds and its pass bar is the one the report marks against', () => {
     for (const f of ['osha-1910-333-b2', 'osha-1910-269-d6-d8i', 'osha-1910-146-d-entry']) expect(rules).toContain(`gold/${f}.ir.json`)
+    expect(rules).toMatch(/Step Recall\*\*: \$\\ge 0\.90\$/)
+    expect(rules).toMatch(/Step Precision\*\*: \$\\ge 0\.90\$/)
+    expect(rules).toMatch(/Quote Errors\*\*: Exactly \$0\$/)
+    expect(PASS_BAR).toEqual({ recall: 0.9, precision: 0.9, quoteErrors: 0 })
+    expect(rules).not.toContain('TODO')
   })
 })

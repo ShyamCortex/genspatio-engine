@@ -29,6 +29,7 @@
 import type { LlmFn, LlmReply } from '../llm'
 import { ProcedureIRSchema } from '../extract/ir'
 import { extract, stripFixtureHeader } from '../extract/extract'
+import { checkQuotes, collectQuotes } from '../extract/quotes'
 import { compareIR } from './compareIR'
 import { CompileError, compileSop } from '../compile/compile'
 import { validateModule } from '../validate/checks'
@@ -142,6 +143,13 @@ export interface CaseResult {
     /** Quotes (all lists) that are empty or not in the SOP, out of all quotes asked for. */
     quoteErrors: number
     quotesChecked: number
+    /**
+     * Quotes in the GOLD that are empty or not in the SOP (same check as for the model, same
+     * normalisation), out of all gold quotes. A fact about the answer key, not a score: a gold
+     * entry the SOP text cannot support is one the model cannot match by quoting the SOP.
+     */
+    goldQuoteErrors: number
+    goldQuotesChecked: number
     spend: Spend
   }
   compile: null | {
@@ -198,6 +206,8 @@ export async function runCase(
     extra: cmp?.extra ?? [],
     quoteErrors: ex.quoteErrors.length,
     quotesChecked,
+    goldQuoteErrors: checkQuotes(goldParsed, sopText).length,
+    goldQuotesChecked: collectQuotes(goldParsed).length,
     spend: extractSpend,
   }
 

@@ -1,6 +1,6 @@
 {
   "gold_status": "REVIEWED",
-  "gold_note": "Hand-authored ground truth for 29 CFR 1910.333(b)(2) electrical de-energizing procedure. Judgement calls: (1) Scope statements, authorizations, and pure conditions ('if', 'when') excluded from steps per GOLD-RULES.md. (2) Prohibitions ('shall not be forced') excluded from procedure steps. (3) Verification test for dead and subsequent tester verification are captured as actionable steps.",
+  "gold_note": "Hand-authored ground truth for 29 CFR 1910.333(b)(2) electrical de-energizing procedure. Judgement calls: (1) Scope statements, authorizations, and pure conditions ('if', 'when') excluded from steps per GOLD-RULES.md. (2) Prohibitions ('shall not be forced') excluded from procedure steps. (3) The test for dead (s5) is an actionable step. The test-equipment check in (iv)(B) applies only to circuits over 600 volts, so it is a condition and is not a step.",
   "title": "Selection and Use of Work Practices: De-energizing Equipment",
   "hazards": [
     {

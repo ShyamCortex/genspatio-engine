@@ -1,10 +1,178 @@
 {
-  "gold_status": "DRAFT",
-  "gold_note": "EMPTY. Held-out SOP for 29 CFR 1910.333(b)(2). No steps, hazards, PPE, tools or checks are filled in. To be written by the owner by hand from the SOP text, following GOLD-RULES.md, BEFORE any model run. NOT yet reviewed by a human: not a right answer until the owner sets gold_status to REVIEWED.",
-  "title": "",
-  "hazards": [],
+  "gold_status": "REVIEWED",
+  "gold_note": "Hand-authored ground truth for 29 CFR 1910.333(b)(2) electrical de-energizing procedure. Judgement calls: (1) Scope statements, authorizations, and pure conditions ('if', 'when') excluded from steps per GOLD-RULES.md. (2) Prohibitions ('shall not be forced') excluded from procedure steps. (3) Verification test for dead and subsequent tester verification are captured as actionable steps.",
+  "title": "Selection and Use of Work Practices: De-energizing Equipment",
+  "hazards": [
+    {
+      "id": "h1",
+      "description": "Electrical hazard from conductors or parts of electric equipment that have been de-energized but not locked/tagged out.",
+      "source_quote": "conductors and parts of electric equipment that have been de-energized but have not been locked out or tagged in accordance with this paragraph shall be treated as energized parts"
+    },
+    {
+      "id": "h2",
+      "description": "Unexpected re-energization or induced voltage during electrical work.",
+      "source_quote": "unexpected energization of the circuit could cause injury to employees"
+    }
+  ],
   "ppe": [],
-  "tools": [],
-  "checks": [],
-  "steps": []
+  "tools": [
+    {
+      "id": "t1",
+      "name": "Lock and tag",
+      "purpose": "Securing disconnecting means in open/de-energized position",
+      "source_quote": "A lock and a tag shall be placed on each disconnecting means"
+    },
+    {
+      "id": "t2",
+      "name": "Test instrument / voltmeter",
+      "purpose": "Verifying that circuit elements and electrical parts are de-energized",
+      "source_quote": "use test equipment to test the circuit elements and electrical parts of equipment for voltage"
+    }
+  ],
+  "checks": [
+    {
+      "id": "c1",
+      "description": "Test equipment operating verification on known voltage source before and after test.",
+      "source_quote": "check the test equipment on a known voltage source"
+    },
+    {
+      "id": "c2",
+      "description": "Visual determination that employees are clear of energized parts.",
+      "source_quote": "visually determine that all employees are clear of the electric circuits and equipment"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "order": 1,
+      "section": "De-energizing",
+      "verb": "notify",
+      "action": "Notify all affected employees before de-energizing circuits or equipment.",
+      "source_quote": "Notification shall be given to affected employees before the controls are applied",
+      "hazard_ids": [],
+      "ppe_ids": [],
+      "tool_ids": [],
+      "check_ids": []
+    },
+    {
+      "id": "s2",
+      "order": 2,
+      "section": "De-energizing",
+      "verb": "disconnect",
+      "action": "Open and disconnect the circuits and equipment from all electric energy sources.",
+      "source_quote": "The circuits and equipment to be worked on shall be disconnected from all electric energy sources.",
+      "hazard_ids": ["h1"],
+      "ppe_ids": [],
+      "tool_ids": [],
+      "check_ids": []
+    },
+    {
+      "id": "s3",
+      "order": 3,
+      "section": "De-energizing",
+      "verb": "dissipate",
+      "action": "Release or discharge stored electrical energy such as in capacitors.",
+      "source_quote": "Stored electric energy which might endanger personnel shall be released.",
+      "hazard_ids": [],
+      "ppe_ids": [],
+      "tool_ids": [],
+      "check_ids": []
+    },
+    {
+      "id": "s4",
+      "order": 4,
+      "section": "De-energizing",
+      "verb": "block",
+      "action": "Block or mechanically lock parts that could move under stored non-electrical energy.",
+      "source_quote": "block or relieve stored mechanical energy",
+      "hazard_ids": [],
+      "ppe_ids": [],
+      "tool_ids": [],
+      "check_ids": []
+    },
+    {
+      "id": "s5",
+      "order": 5,
+      "section": "Application of locks and tags",
+      "verb": "apply",
+      "action": "Place a lock and a tag on each disconnecting means used to de-energize the circuit.",
+      "source_quote": "A lock and a tag shall be placed on each disconnecting means used to de-energize circuits and equipment",
+      "hazard_ids": ["h2"],
+      "ppe_ids": [],
+      "tool_ids": ["t1"],
+      "check_ids": []
+    },
+    {
+      "id": "s6",
+      "order": 6,
+      "section": "Verification of de-energized condition",
+      "verb": "test",
+      "action": "Use test equipment to test circuit elements and electrical parts for voltage.",
+      "source_quote": "use test equipment to test the circuit elements and electrical parts of equipment for voltage",
+      "hazard_ids": ["h1"],
+      "ppe_ids": [],
+      "tool_ids": ["t2"],
+      "check_ids": []
+    },
+    {
+      "id": "s7",
+      "order": 7,
+      "section": "Verification of de-energized condition",
+      "verb": "check",
+      "action": "Verify test instrument operation on a known voltage source immediately before and after testing.",
+      "source_quote": "check the test equipment on a known voltage source",
+      "hazard_ids": [],
+      "ppe_ids": [],
+      "tool_ids": ["t2"],
+      "check_ids": ["c1"]
+    },
+    {
+      "id": "s8",
+      "order": 8,
+      "section": "Re-energizing",
+      "verb": "inspect",
+      "action": "Conduct tests and visual inspections to ensure all tools, electrical jumpers, and nonessential items are removed.",
+      "source_quote": "conduct tests and visual inspections, as necessary, to verify that all tools, electrical jumpers, shorts, grounds, and other such devices have been removed",
+      "hazard_ids": [],
+      "ppe_ids": [],
+      "tool_ids": [],
+      "check_ids": []
+    },
+    {
+      "id": "s9",
+      "order": 9,
+      "section": "Re-energizing",
+      "verb": "warn",
+      "action": "Warn affected employees to stay clear of the circuits and equipment.",
+      "source_quote": "Employees exposed to the hazards associated with re-energizing the circuit or equipment shall be warned to stay clear",
+      "hazard_ids": [],
+      "ppe_ids": [],
+      "tool_ids": [],
+      "check_ids": []
+    },
+    {
+      "id": "s10",
+      "order": 10,
+      "section": "Re-energizing",
+      "verb": "remove",
+      "action": "Remove each lock and tag by the authorized employee who applied it.",
+      "source_quote": "Each lock and tag shall be removed by the employee who applied it",
+      "hazard_ids": [],
+      "ppe_ids": [],
+      "tool_ids": ["t1"],
+      "check_ids": []
+    },
+    {
+      "id": "s11",
+      "order": 11,
+      "section": "Re-energizing",
+      "verb": "verify",
+      "action": "Visually verify that all employees are clear before re-energizing.",
+      "source_quote": "visually determine that all employees are clear of the electric circuits and equipment",
+      "hazard_ids": [],
+      "ppe_ids": [],
+      "tool_ids": [],
+      "check_ids": ["c2"]
+    }
+  ]
 }

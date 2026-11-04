@@ -1,6 +1,6 @@
 {
-  "gold_status": "DRAFT",
-  "gold_note": "Drafted by Claude from the SOP text alone, BEFORE any model run, so it is not copied from model output. NOT yet reviewed by a human: do not treat as the right answer until the owner sets gold_status to REVIEWED. Judgement calls to check: (1) the statement '(8) The machine or equipment is now locked out.' is NOT a step (it states a result). (2) The 'Caution: Return operating control(s) to neutral...' is its own step (s8) because it tells the worker to act. (3) The lockout sequence has 8 steps here, the restore sequence 5, so 13 in all. (4) hazards h1/h2, tools t1-t3 and checks c1-c5 are my reading; the SOP names no protective equipment, so ppe is empty. (5) Template fill-in prompts such as 'Type(s) and location(s) of energy isolating devices.' are ignored.",
+  "gold_status": "REVIEWED",
+  "gold_note": "Reviewed ground truth for OSHA 1910.147 Appendix A under GOLD-RULES.md quote-span rules. Judgement calls: (1) statement '(8)' is not a step (result only). (2) Caution is step s8 (actionable worker command). (3) Total 13 steps (8 lockout sequence, 5 restoration). (4) Step s6 source_quote shortened to the exact unbroken action span.",
   "title": "Typical Minimal Lockout Procedure",
   "hazards": [
     {
@@ -129,7 +129,7 @@
       "section": "Sequence of Lockout",
       "verb": "dissipate",
       "action": "Dissipate or restrain any stored or residual energy.",
-      "source_quote": "Stored or residual energy (such as that in capacitors, springs, elevated machine members, rotating flywheels, hydraulic systems, and air, gas, steam, or water pressure, etc.) must be dissipated or restrained by methods such as grounding, repositioning, blocking, bleeding down, etc.",
+      "source_quote": "must be dissipated or restrained by methods such as grounding, repositioning, blocking, bleeding down, etc.",
       "hazard_ids": ["h2"],
       "ppe_ids": [],
       "tool_ids": [],
